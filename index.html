@@ -6,9 +6,10 @@
     
     <!-- Look App Native iPhone -->
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="The Log Lady">
-    <link rel="apple-touch-icon" href="logo2.jpg?v=29">
+    <link rel="apple-touch-icon" href="logo2.jpg?v=30">
 
     <title>The Log Lady</title>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -127,6 +128,7 @@
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #732612; border-radius: 10px; }
 
         .year-toggle .filter-btn { background-color: #150000; color: #d09e8f; border-color: #5b0808; }
+        .year-toggle .filter-btn .dot { background-color: var(--brand-color); }
         .year-toggle input:checked + .filter-btn {
             background-color: var(--brand-color); border-color: var(--brand-color); color: #ffffff; box-shadow: 0 2px 4px rgba(0,0,0,0.5);
         }
@@ -154,9 +156,9 @@
     <!-- FENÊTRE DE DIALOGUE                            -->
     <!-- ============================================== -->
     <div id="custom-modal" class="hidden fixed inset-0 z-[999] flex items-center justify-center bg-black/90 backdrop-blur-sm px-4 transition-opacity duration-200">
-        <div class="bg-tp-c2 border-2 border-tp-c5 rounded-2xl p-6 w-full max-w-sm shadow-[0_0_40px_rgba(115,38,18,0.3)] transform scale-95 opacity-0 max-h-[85vh] overflow-y-auto custom-scrollbar" id="custom-modal-box">
+        <div class="bg-tp-c2 border-2 border-tp-c5 rounded-2xl p-6 w-full max-w-sm shadow-[0_0_40px_rgba(115,38,18,0.3)] transform scale-95 opacity-0" id="custom-modal-box">
             <h3 id="custom-modal-title" class="text-lg font-black text-tp-gold mb-2 flex items-center gap-2">Titre</h3>
-            <div id="custom-modal-message" class="text-sm text-tp-c9 mb-5 leading-relaxed whitespace-pre-line">Message</div>
+            <div id="custom-modal-message" class="text-sm text-tp-c9 mb-5 leading-relaxed whitespace-pre-line max-h-[60vh] overflow-y-auto custom-scrollbar">Message</div>
             <input type="text" id="custom-modal-input" class="hidden w-full bg-tp-c1 border border-tp-c4 rounded-xl p-3 text-white mb-5 outline-none focus:border-tp-c8 transition-colors font-bold text-center text-lg" autocomplete="off">
             <div class="flex justify-end gap-3 mt-2">
                 <button id="custom-modal-cancel" class="hidden px-5 py-2.5 text-sm font-bold text-tp-c9 bg-tp-c1 hover:bg-tp-c3 rounded-xl btn-press transition-colors border border-tp-c4">Annuler</button>
@@ -178,7 +180,7 @@
         <div class="flex justify-between items-start">
             <div class="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
                 <div class="w-12 h-12 sm:w-14 sm:h-14 relative flex items-center justify-center rounded-full overflow-hidden border-2 border-tp-gold shadow-[0_0_15px_rgba(232,176,66,0.2)] shrink-0 bg-tp-c1">
-                    <img src="logo2.jpg?v=29" alt="Log Lady Logo" class="w-full h-full object-cover">
+                    <img src="logo2.jpg?v=30" alt="Log Lady Logo" class="w-full h-full object-cover">
                 </div>
                 <div class="flex flex-col justify-center min-w-0">
                     <h1 class="text-[20px] sm:text-2xl font-black tracking-tight text-tp-gold drop-shadow-sm uppercase leading-none" style="text-shadow: 2px 2px 4px rgba(0,0,0,0.8);">THE LOG LADY</h1>
@@ -234,7 +236,10 @@
             </h2>
             <div class="flex flex-col gap-3">
                 <div>
-                    <label for="add-date" class="text-[10px] font-bold text-tp-c9 uppercase tracking-widest block mb-1">Quand ? <span id="date-hint" class="normal-case tracking-normal font-medium text-tp-c10/60">(maintenant)</span></label>
+                    <div class="flex justify-between items-baseline mb-1">
+                        <label for="add-date" class="text-[10px] font-bold text-tp-c9 uppercase tracking-widest">Quand ? <span id="date-hint" class="normal-case tracking-normal font-medium text-tp-c10/60">(maintenant)</span></label>
+                        <button id="date-reset" onclick="resetDateField()" class="hidden text-[11px] font-bold text-tp-gold btn-press">↺ Maintenant</button>
+                    </div>
                     <input type="datetime-local" id="add-date" class="w-full bg-tp-c1 p-2 rounded-xl font-bold text-sm border border-tp-c4 text-white outline-none focus:border-tp-c8 transition-colors text-center" style="color-scheme: dark;">
                 </div>
 
@@ -431,7 +436,7 @@
             <h2 class="text-sm font-bold text-tp-gold uppercase tracking-wide mb-3 flex items-center gap-2 border-b border-tp-c4 pb-1.5 drop-shadow-sm">
                 <span class="text-base">💾</span> Sauvegarde
             </h2>
-            <p class="text-xs text-tp-c10 leading-relaxed mb-3">Tes données ne sont enregistrées <b class="text-white">que sur ce téléphone</b>. Sauvegarde-les de temps en temps : sur iPhone, choisis « Enregistrer dans Fichiers » puis iCloud Drive.</p>
+            <p class="text-xs text-tp-c10 leading-relaxed mb-3">Tes données ne sont enregistrées <b class="text-white">que sur ce téléphone</b>. Sauvegarde-les de temps en temps : sur iPhone, choisis « Enregistrer dans Fichiers » puis iCloud Drive.</p>
             <p class="text-[10px] text-tp-c9 mb-3" id="last-backup-text">Jamais sauvegardé.</p>
             <div class="flex flex-col gap-2">
                 <button onclick="exportCSV()" class="w-full bg-gradient-to-r from-tp-c6 to-tp-c7 text-white py-2.5 rounded-lg font-bold text-sm btn-press border border-tp-c7">💾 Sauvegarder mes données</button>
@@ -439,6 +444,7 @@
                     📥 Restaurer une sauvegarde
                     <input type="file" id="csv-mobile" accept=".csv,text/csv,text/plain" class="hidden" onchange="handleImport(this)">
                 </label>
+                <button id="undo-import-btn" onclick="restoreBeforeImport()" class="hidden w-full text-tp-c9 py-2 rounded-lg font-bold text-xs btn-press">↩️ Revenir aux données d'avant la restauration</button>
             </div>
         </div>
 
@@ -457,7 +463,7 @@
 
         <div class="ios-card p-4">
             <button onclick="showHelp()" class="w-full bg-tp-c2 text-tp-c10 py-2.5 rounded-lg font-bold text-sm btn-press border border-tp-c4">🦉 Comment ça marche ?</button>
-            <div class="version-indicator mt-3">The Log Lady v29</div>
+            <div class="version-indicator mt-3">The Log Lady v30</div>
         </div>
     </div>
 
@@ -527,6 +533,8 @@
             calibrationInitialStock: 0,
             setupDone: false,
             lastBackup: 0,
+            stockSetAt: 0,          // moment de la dernière correction du stock (ou mise à zéro)
+            calibrationStartTs: 0,  // moment de la livraison qui sert à l'apprentissage
             currentTab: 'dashboard',
             charts: { history: null, pace: null, mom: null },
             hiddenSeasons: new Set(),
@@ -537,6 +545,12 @@
         const hasChart = () => typeof window.Chart !== 'undefined';
         const fmt = (n, d = 0) => Number(n).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
         const plural = (n, word) => `${fmt(n)} ${word}${Math.abs(n) >= 2 ? 's' : ''}`;
+        // Nombre avec au plus `d` décimales : 4 → "4", 3.5 → "3,5"
+        const fmtMax = (n, d = 1) => Number(n).toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: d });
+        const steresText = s => `${fmtMax(s, 2)} stère${s >= 2 ? 's' : ''}`;
+        // Lit un nombre tapé à la main ("1 200", "4,5")
+        const readNumber = v => parseFloat(String(v).replace(/\s/g, '').replace(',', '.'));
+        const timeText = d => d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', ' h ');
         const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
         const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
         const seasonOf = d => d.getMonth() >= SEASON_START_MONTH ? d.getFullYear() : d.getFullYear() - 1;
@@ -591,7 +605,7 @@
                     }
 
                     modal.classList.remove('hidden');
-                    box.scrollTop = 0;
+                    document.getElementById('custom-modal-message').scrollTop = 0;
                     setTimeout(() => {
                         box.classList.add('modal-animate-in');
                         if (type === 'prompt') inputEl.focus();
@@ -658,6 +672,7 @@
 
         // ---------- Chargement / enregistrement ----------
         let memoryStorage = null;
+        let migrated = false; // anciennes données sans identifiant : on les réenregistre une fois
 
         function load() {
             let saved = null;
@@ -666,9 +681,9 @@
             if (!saved) return;
             try {
                 const p = JSON.parse(saved);
-                state.data = (p.data || [])
-                    .filter(d => Number.isFinite(d.ts) && d.logs > 0)
-                    .map(d => ({ id: d.id || newId(), ts: d.ts, date: new Date(d.ts), logs: d.logs }));
+                const raw = (p.data || []).filter(d => Number.isFinite(d.ts) && d.logs > 0);
+                migrated = raw.some(d => !d.id);
+                state.data = raw.map(d => ({ id: d.id || newId(), ts: d.ts, date: new Date(d.ts), logs: d.logs }));
                 sortData();
                 state.stockLogs = Number(p.stockLogs) || 0;
                 state.logsPerStere = p.logsPerStere || 150;
@@ -676,6 +691,8 @@
                 state.calibrationSteres = p.calibrationSteres || 0;
                 state.calibrationInitialStock = p.calibrationInitialStock || 0;
                 state.lastBackup = p.lastBackup || 0;
+                state.stockSetAt = p.stockSetAt || 0;
+                state.calibrationStartTs = p.calibrationStartTs || 0;
                 if (p.calibrationStartTotalConsumed !== undefined) {
                     state.calibrationStartTotalConsumed = p.calibrationStartTotalConsumed;
                 } else if (p.calibrationStartTs) {
@@ -696,7 +713,9 @@
                 calibrationSteres: state.calibrationSteres,
                 calibrationInitialStock: state.calibrationInitialStock,
                 setupDone: state.setupDone,
-                lastBackup: state.lastBackup
+                lastBackup: state.lastBackup,
+                stockSetAt: state.stockSetAt,
+                calibrationStartTs: state.calibrationStartTs
             };
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); }
             catch (e) { memoryStorage = payload; }
@@ -718,41 +737,73 @@
         }
         // Tant qu'on n'a pas touché à la date, elle suit l'heure actuelle (même si l'app est restée ouverte).
         function refreshDateField() {
-            if (state.dateTouched) return;
-            document.getElementById('add-date').value = toLocalInputValue(new Date());
+            const el = document.getElementById('add-date');
+            if (state.dateTouched || document.activeElement === el) return;
+            el.value = toLocalInputValue(new Date());
             document.getElementById('date-hint').textContent = '(maintenant)';
+            document.getElementById('date-reset').classList.add('hidden');
+        }
+        function onDateEdited() {
+            const el = document.getElementById('add-date');
+            if (!el.value) { resetDateField(); return; } // champ effacé : on revient à "maintenant"
+            state.dateTouched = true;
+            document.getElementById('date-hint').textContent = '(date choisie)';
+            document.getElementById('date-reset').classList.remove('hidden');
         }
         function resetDateField() {
             state.dateTouched = false;
             refreshDateField();
         }
 
-        function addNewEntry() {
+        // Un feu daté d'avant la dernière correction du stock ne change pas le stock :
+        // la correction tenait déjà compte du bois réellement présent.
+        const touchesStock = entry => entry.ts >= state.stockSetAt;
+
+        // Ajoute (sign = 1) ou retire (sign = -1) un feu, en tenant le stock et l'apprentissage à jour.
+        function applyEntry(entry, sign) {
+            if (touchesStock(entry)) state.stockLogs -= sign * entry.logs;
+            // Feu daté d'avant la livraison en cours d'apprentissage : il a été pris sur l'ancien tas
+            if (state.calibrationSteres > 0 && state.calibrationStartTs && entry.ts < state.calibrationStartTs) {
+                state.calibrationStartTotalConsumed += sign * entry.logs;
+                state.calibrationInitialStock = Math.max(0, state.calibrationInitialStock - sign * entry.logs);
+            }
+        }
+
+        async function addNewEntry() {
             const buches = parseInt(document.getElementById('add-buches').value);
             if (isNaN(buches) || buches <= 0) { CustomModal.alert("Oups", "Indique au moins 1 bûche."); return; }
             let d = new Date();
             if (state.dateTouched) {
                 d = parseDate(document.getElementById('add-date').value);
                 if (isNaN(d.getTime())) { CustomModal.alert("Oups", "La date n'est pas valide."); return; }
+                if (d.getTime() > Date.now() + 10 * 60000) { CustomModal.alert("Oups", "Cette date est dans le futur. La bûche ne lit pas l'avenir… pas encore."); return; }
+            }
+            if (buches > 30) {
+                const ok = await CustomModal.confirm("Autant de bûches ?", `${buches} bûches pour une seule flambée, c'est beaucoup. Tu confirmes ?`, 'Oui');
+                if (!ok) return;
             }
             const entry = { id: newId(), date: d, ts: d.getTime(), logs: buches };
             state.data.push(entry);
             sortData();
-            state.stockLogs -= buches;
+            applyEntry(entry, 1);
             state.setupDone = true;
             save(); updateUI();
 
             document.getElementById('add-buches').value = "1";
             refreshAddButton();
+            const wasNow = !state.dateTouched;
             resetDateField();
-            showToast(`🔥 ${plural(buches, 'bûche')} ajoutée${buches >= 2 ? 's' : ''}`, () => removeEntry(entry.id));
+            // Façon Agent Cooper dictant à Diane
+            const when = wasNow ? timeText(d) : `${d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}, ${timeText(d)}`;
+            const note = touchesStock(entry) ? '' : ' (stock déjà à jour)';
+            showToast(`Diane, ${when} : ${plural(buches, 'bûche')} au feu.${note}`, () => removeEntry(entry.id));
         }
 
         function removeEntry(id) {
             const item = state.data.find(d => d.id === id);
             if (!item) return;
             state.data = state.data.filter(d => d.id !== id);
-            state.stockLogs += item.logs;
+            applyEntry(item, -1);
             save(); updateUI();
         }
 
@@ -760,7 +811,10 @@
             const item = state.data.find(d => d.id === id);
             if (!item) return;
             const when = item.date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-            const ok = await CustomModal.confirm("Effacer ce feu ?", `${plural(item.logs, 'bûche')} le ${when}.\nElles retourneront dans ton stock.`, 'Effacer');
+            const back = !touchesStock(item)
+                ? 'Ton stock ne change pas : il a été corrigé après ce feu.'
+                : (item.logs >= 2 ? 'Elles retourneront dans ton stock.' : 'Elle retournera dans ton stock.');
+            const ok = await CustomModal.confirm("Effacer ce feu ?", `${plural(item.logs, 'bûche')} le ${when}, à ${timeText(item.date)}.\n${back}`, 'Effacer');
             if (ok) removeEntry(id);
         }
 
@@ -771,12 +825,14 @@
 
         async function adjustStockManually() {
             const learning = state.calibrationSteres > 0;
-            const message = `Combien de bûches te reste-t-il, à peu près ?\n\n<span class="text-[11px] text-tp-c10">Pas besoin d'être exacte. Repère : 1 stère ≈ ${state.logsPerStere} bûches.${learning ? `\nAttention : corriger le stock arrête l'apprentissage en cours sur ta dernière livraison.` : ''}</span>`;
-            const input = await CustomModal.prompt("Corriger le stock", message, state.stockLogs > 0 ? String(state.stockLogs) : '');
+            const first = !state.setupDone;
+            const message = `${first ? "Combien de bûches as-tu, à peu près ?" : "Combien de bûches te reste-t-il, à peu près ?"}\n\n<span class="text-[11px] text-tp-c10">Une estimation suffit. Repère : 1 stère ≈ ${state.logsPerStere} bûches.${learning ? `\nAttention : corriger le stock arrête l'apprentissage en cours sur ta dernière livraison.` : ''}</span>`;
+            const input = await CustomModal.prompt(first ? "Ton bois" : "Corriger le stock", message, state.stockLogs > 0 ? String(state.stockLogs) : '');
             if (input === false || input === null || String(input).trim() === "") return;
-            const parsed = parseInt(input);
+            const parsed = Math.round(readNumber(input));
             if (isNaN(parsed) || parsed < 0) { await CustomModal.alert("Oups", "Indique un nombre de bûches (0 ou plus)."); return; }
             state.stockLogs = parsed;
+            state.stockSetAt = Date.now();
             state.calibrationSteres = 0;
             state.calibrationStartTotalConsumed = 0;
             state.calibrationInitialStock = 0;
@@ -785,13 +841,20 @@
         }
 
         async function declareDelivery() {
-            const input = await CustomModal.prompt("Bois reçu", "Combien de stères ?\n<span class=\"text-[11px] text-tp-c10\">Exemple : 3 ou 4,5</span>", "");
+            const first = !state.setupDone;
+            const input = await CustomModal.prompt(first ? "Ton bois" : "Bois reçu", `${first ? "Combien de stères as-tu ?" : "Combien de stères as-tu reçus ?"}\n<span class="text-[11px] text-tp-c10">Exemple : 3 ou 4,5</span>`, "");
             if (input === false || input === null || String(input).trim() === "") return;
-            const steres = parseFloat(String(input).replace(',', '.'));
+            const steres = readNumber(input);
             if (isNaN(steres) || steres <= 0) { await CustomModal.alert("Oups", "Indique un nombre de stères, par exemple 3 ou 4,5."); return; }
+            if (steres > 20) {
+                const ok = await CustomModal.confirm("Autant de bois ?", `${steresText(steres)}, c'est beaucoup. Tu confirmes ?`, 'Oui');
+                if (!ok) return;
+            }
 
+            const before = snapshotStock();
             const logsAdded = Math.round(steres * state.logsPerStere);
             if (state.calibrationSteres === 0) {
+                state.calibrationStartTs = Date.now();
                 state.calibrationStartTotalConsumed = getTotalConsumedLogs();
                 // Un stock négatif veut dire que le tas était en fait vide.
                 state.calibrationInitialStock = Math.max(0, state.stockLogs);
@@ -803,22 +866,33 @@
             save(); updateUI();
 
             await CustomModal.alert("Bois ajouté",
-                `${fmt(steres, steres % 1 ? 1 : 0)} stère${steres >= 2 ? 's' : ''} ≈ <b class="text-white">${logsAdded} bûches</b> ajoutées au stock.\n\n<span class="text-[11px] text-tp-c10">Le jour où le tas sera vide, appuie sur « 🪫 Mon tas est vide » : l'app comptera les bûches vraiment brûlées et saura combien il y en a dans un stère de ton bois.</span>`);
+                `${steresText(steres)} ≈ <b class="text-white">${logsAdded} bûches</b> ajoutées au stock.\n\n<span class="text-[11px] text-tp-c10">Le jour où le tas sera vide, appuie sur « 🪫 Mon tas est vide » : l'app comptera les bûches vraiment brûlées et saura combien il y en a dans un stère de ton bois.</span>`);
+            showToast(`📦 ${steresText(steres)} ajouté${steres >= 2 ? 's' : ''} au stock.`, () => { restoreStock(before); save(); updateUI(); });
         }
+
+        // Pour pouvoir annuler une livraison saisie par erreur
+        function snapshotStock() {
+            return {
+                stockLogs: state.stockLogs, calibrationSteres: state.calibrationSteres, calibrationStartTs: state.calibrationStartTs,
+                calibrationStartTotalConsumed: state.calibrationStartTotalConsumed, calibrationInitialStock: state.calibrationInitialStock,
+                setupDone: state.setupDone
+            };
+        }
+        function restoreStock(snap) { Object.assign(state, snap); }
 
         async function calibrateStock() {
             if (state.calibrationSteres === 0) {
                 const ok = await CustomModal.confirm("Ton tas est vide ?",
-                    `Le stock va être remis à zéro.\n\n<span class="text-[11px] text-tp-c10">Pour que l'app apprenne combien de bûches contient un stère, déclare ta prochaine livraison avec « 📦 J'ai reçu du bois », puis reviens ici quand ce bois sera fini.</span>`, 'Mettre à zéro');
+                    `Le stock va être remis à zéro.\n\n<span class="text-[11px] text-tp-c10">Pour que l'app apprenne combien de bûches contient un stère, déclare ta prochaine livraison avec « 📦 J'ai reçu du bois », puis reviens ici quand ce bois sera fini.</span>`, 'Mettre à zéro');
                 if (!ok) return;
-                state.stockLogs = 0; state.setupDone = true; save(); updateUI();
+                state.stockLogs = 0; state.stockSetAt = Date.now(); state.setupDone = true; save(); updateUI();
                 return;
             }
 
             const consumedLogs = getTotalConsumedLogs() - state.calibrationStartTotalConsumed;
             const logsFromDelivery = consumedLogs - state.calibrationInitialStock;
             const steres = state.calibrationSteres;
-            const steresTxt = `${fmt(steres, steres % 1 ? 1 : 0)} stère${steres >= 2 ? 's' : ''}`;
+            const steresTxt = steresText(steres);
 
             const ok = await CustomModal.confirm("Ton tas est vide ?",
                 `Depuis ta livraison de <b class="text-tp-c10">${steresTxt}</b>, tu as brûlé <b class="text-tp-c10">${consumedLogs} bûches</b>${state.calibrationInitialStock > 0 ? ` (dont environ ${state.calibrationInitialStock} qui restaient d'avant)` : ''}.\n\nS'il ne reste vraiment plus rien, l'app va en déduire combien de bûches contient un stère.`, 'Oui, tout est brûlé');
@@ -837,19 +911,21 @@
             state.logsPerStere = newRatio;
             state.ratioLearned = true;
             state.stockLogs = 0;
+            state.stockSetAt = Date.now();
+            state.calibrationStartTs = 0;
             state.calibrationSteres = 0;
             state.calibrationStartTotalConsumed = 0;
             state.calibrationInitialStock = 0;
             save(); updateUI();
             await CustomModal.alert("La bûche a parlé ✨",
-                `Tu as brûlé <b class="text-white">${logsFromDelivery} bûches</b> pour ${steresTxt}.\n\nDans ton bois, <span class="text-2xl font-black text-tp-c10 mt-2 block">1 stère ≈ ${newRatio} bûches</span>\nLes prochaines livraisons seront comptées avec ce chiffre. Le stock est maintenant à zéro.`);
+                `Tu as brûlé <b class="text-white">${logsFromDelivery} bûches</b> pour ${steresTxt}.\n\nDans ton bois, <span class="text-2xl font-black text-tp-c10 mt-2 block">1 stère ≈ ${newRatio} bûches</span>\nDamn fine wood. Les prochaines livraisons seront comptées avec ce chiffre, et le stock est maintenant à zéro.`);
         }
 
         async function editRatio() {
             const input = await CustomModal.prompt("Bûches dans un stère",
-                `Combien de bûches compte un stère de ton bois ?\n\n<span class="text-[11px] text-tp-c10">Ce chiffre sert à convertir tes livraisons. Le plus simple est de laisser l'app le calculer avec « 🪫 Mon tas est vide ».</span>`, String(state.logsPerStere));
+                `Combien de bûches compte un stère de ton bois ?\n\n<span class="text-[11px] text-tp-c10">Ce chiffre sert à convertir tes prochaines livraisons (ton stock actuel ne change pas). Le plus simple est de laisser l'app le calculer avec « 🪫 Mon tas est vide ».</span>`, String(state.logsPerStere));
             if (input === false || input === null || String(input).trim() === "") return;
-            const v = parseInt(input);
+            const v = Math.round(readNumber(input));
             if (isNaN(v) || v < 10 || v > 1000) { await CustomModal.alert("Oups", "Indique un nombre entre 10 et 1000."); return; }
             state.logsPerStere = v; state.ratioLearned = false; save(); updateUI();
         }
@@ -870,23 +946,26 @@
             const today = startOfDay(now);
             const first = state.data.length ? startOfDay(state.data[0].date) : today;
             const daysKnown = Math.round((today - first) / DAY) + 1; // jours depuis le premier feu, aujourd'hui compris
+            // Temps réellement écoulé depuis le début du premier jour (pour ne pas sous-estimer au démarrage)
+            const elapsed = Math.max(1, (now - first) / DAY);
 
             const since = now.getTime() - 30 * DAY;
             const vol30 = state.data.reduce((a, d) => (d.ts > since && d.ts <= now.getTime()) ? a + d.logs : a, 0);
-            const avg30 = vol30 / Math.max(1, Math.min(30, daysKnown));
+            const avg30 = vol30 / Math.min(30, elapsed);
 
             // Rythme récent : 3 dernières semaines (ou moins si l'historique est court)
-            const recentDays = Math.max(1, Math.min(21, daysKnown));
-            const recentSince = now.getTime() - recentDays * DAY;
+            const span = Math.min(21, elapsed);
+            const recentDays = Math.max(1, Math.round(span));
+            const recentSince = now.getTime() - span * DAY;
             const recentLogs = state.data.reduce((a, d) => (d.ts > recentSince && d.ts <= now.getTime()) ? a + d.logs : a, 0);
-            const recentRate = recentLogs / recentDays;
+            const recentRate = recentLogs / span;
 
             const profile = monthlyProfile(now);
 
             // Écart entre ce qu'on brûle en ce moment et ce que l'historique prévoyait pour les mêmes jours
             let factor = null;
             let expected = 0, covered = true;
-            for (let i = 0; i < recentDays; i++) {
+            for (let i = 0; i < Math.ceil(span); i++) {
                 const day = new Date(today); day.setDate(day.getDate() - i);
                 const r = profile.rate[day.getMonth()];
                 if (r === null) { covered = false; break; }
@@ -934,14 +1013,14 @@
             // Stock
             document.getElementById('stock-buches-display').textContent = fmt(state.stockLogs);
             const st = Math.max(0, state.stockLogs) / state.logsPerStere;
-            document.getElementById('stock-steres-display').textContent = `≈ ${fmt(st, st < 10 ? 1 : 0)} stère${st >= 2 ? 's' : ''}`;
+            document.getElementById('stock-steres-display').textContent = `≈ ${fmtMax(st, st < 10 ? 1 : 0)} stère${st >= 2 ? 's' : ''}`;
             document.getElementById('ratio-display').textContent = state.logsPerStere;
             document.getElementById('ratio-origin').textContent = state.ratioLearned ? 'Calculé à partir de ton bois' : 'Valeur de départ, à affiner';
 
             const calib = document.getElementById('calib-status');
             if (state.calibrationSteres > 0) {
                 const s = state.calibrationSteres;
-                calib.textContent = `Apprentissage en cours sur ta livraison de ${fmt(s, s % 1 ? 1 : 0)} stère${s >= 2 ? 's' : ''}. Appuie sur « Mon tas est vide » quand il n'en restera plus.`;
+                calib.textContent = `Apprentissage en cours sur ta livraison de ${steresText(s)}. Appuie sur « Mon tas est vide » quand il n'en restera plus.`;
             } else {
                 calib.textContent = `Repère utilisé : 1 stère ≈ ${state.logsPerStere} bûches${state.ratioLearned ? ' (calculé avec ton bois)' : ' (valeur de départ)'}.`;
             }
@@ -957,6 +1036,7 @@
                 big.textContent = state.setupDone ? '0 jour' : '–';
                 txt.textContent = state.setupDone ? 'Stock vide' : 'Indique ton bois pour commencer';
                 txt.classList.replace('text-tp-c8', 'text-tp-c7');
+                if (state.stockLogs < 0) basis.textContent = "Le stock est passé sous zéro : tu as brûlé plus que prévu. Touche le chiffre du stock pour le corriger, ou déclare du bois reçu.";
             } else if (fc.status === 'idle') {
                 big.textContent = '–';
                 txt.textContent = 'Pas de feu ces dernières semaines';
@@ -990,7 +1070,10 @@
             const head = document.getElementById('last-date-mobile');
             if (state.data.length) {
                 const last = state.data[state.data.length - 1];
-                head.textContent = "Dernier feu : " + last.date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+                const dayDiff = Math.round((startOfDay(now) - startOfDay(last.date)) / DAY);
+                head.textContent = "Dernier feu : " + (dayDiff === 0 ? `aujourd'hui à ${timeText(last.date)}`
+                    : dayDiff === 1 ? `hier à ${timeText(last.date)}`
+                    : last.date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: last.date.getFullYear() === now.getFullYear() ? undefined : 'numeric' }));
             } else head.textContent = "Aucun feu enregistré";
 
             // Rappel de sauvegarde
@@ -1006,6 +1089,10 @@
             document.getElementById('last-backup-text').textContent = state.lastBackup
                 ? `Dernière sauvegarde : ${new Date(state.lastBackup).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}.`
                 : 'Jamais sauvegardé.';
+
+            let hasImportBackup = false;
+            try { hasImportBackup = !!localStorage.getItem(BACKUP_BEFORE_IMPORT_KEY); } catch (e) { }
+            document.getElementById('undo-import-btn').classList.toggle('hidden', !hasImportBackup);
 
             renderJournal();
             if (state.currentTab === 'analytics') updateAnalytics();
@@ -1177,12 +1264,13 @@
                 ctx.save();
                 ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(91, 8, 8, 0.8)'; ctx.lineWidth = 1;
                 chart.data.labels.forEach((label, index) => {
-                    if (label && label.startsWith('Sep')) {
+                    if (label && (label.startsWith('Sep') || index === 0)) {
                         const xPos = x.getPixelForValue(index);
                         ctx.beginPath(); ctx.moveTo(xPos, top); ctx.lineTo(xPos, bottom); ctx.stroke();
                         ctx.fillStyle = '#d09e8f'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'left';
-                        const y = parseInt(label.split(' ')[1]);
-                        ctx.fillText(`Hiver ${seasonLabel(y)}`, xPos + 4, top + 12);
+                        const [mon, yy] = label.split(' ');
+                        const season = MONTHS.indexOf(mon) >= SEASON_START_MONTH ? +yy : +yy - 1;
+                        ctx.fillText(`Hiver ${seasonLabel(season)}`, xPos + 4, top + 12);
                     }
                 });
                 ctx.restore();
@@ -1228,7 +1316,7 @@
                 return `<label class="cursor-pointer year-toggle inline-block btn-press" style="--brand-color: ${c};">
                         <input type="checkbox" class="sr-only" ${state.hiddenSeasons.has(s) ? '' : 'checked'} onchange="toggleSeason(${s})">
                         <div class="filter-btn px-2.5 py-1 rounded-lg border-2 text-[10px] font-black transition-all flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full dot" style="background:${c}"></span>${seasonLabel(s)}
+                            <span class="w-2 h-2 rounded-full dot"></span>${seasonLabel(s)}
                         </div></label>`;
             }).join('');
             const ds = seasons.map((s, i) => {
@@ -1266,16 +1354,16 @@
         // ---------- Aide ----------
         function showHelp() {
             CustomModal.show('🦉 Comment ça marche', `<b class="text-tp-gold">🔥 Une flambée</b>
-À chaque fois que tu remets du bois, choisis le nombre de bûches et appuie sur « Ajouter ». La date et l'heure se mettent toutes seules ; change-les seulement si tu notes un feu après coup. Une erreur ? Appuie sur « Annuler » juste après.
+À chaque fois que tu remets du bois, choisis le nombre de bûches et appuie sur « Ajouter ». La date et l'heure se mettent toutes seules ; change-les seulement si tu notes un feu après coup. Une erreur ? Appuie sur « Annuler » juste après.
 
 <b class="text-tp-gold">🪵 Mon tas de bois</b>
-Chaque bûche brûlée est retirée du stock, et l'app estime combien de jours il te reste. Si le chiffre du stock te paraît faux, touche-le pour le corriger.
+Chaque bûche brûlée est retirée du stock, et l'app estime combien de jours il te reste. Si le chiffre du stock te paraît faux, touche-le pour le corriger. Une livraison saisie par erreur ? Appuie sur « Annuler » juste après.
 
 <b class="text-tp-gold">📦 J'ai reçu du bois</b>
 Indique les stères livrés : l'app les convertit en bûches (1 stère ≈ ${state.logsPerStere} bûches).
 
 <b class="text-tp-gold">🪫 Mon tas est vide</b>
-Quand tout le bois d'une livraison est brûlé, appuie ici. L'app compte les bûches vraiment brûlées et en déduit combien il y en a dans un stère de ton bois. Les estimations deviennent alors justes.
+Quand tout le bois d'une livraison est brûlé, appuie ici. L'app compte les bûches vraiment brûlées et en déduit combien il y en a dans un stère de ton bois. Les estimations deviennent alors bien plus justes.
 
 <b class="text-tp-gold">👁️ Visions</b>
 Tes statistiques, hiver par hiver (de septembre à août).
@@ -1286,16 +1374,16 @@ Tes données ne sont que sur ce téléphone : sauvegarde-les de temps en temps.`
 
         // ---------- Sauvegarde / restauration ----------
         function buildCSV() {
-            let csv = "Date;Buches;Stock_Logs;Ratio_Buches_Stere;CalibStartTotal;CalibSteres;CalibInitStock\n";
+            let csv = "Date;Buches;Stock_Logs;Ratio_Buches_Stere;CalibStartTotal;CalibSteres;CalibInitStock;StockSetAt;CalibStartTs\n";
             const pad = n => String(n).padStart(2, '0');
-            const settings = `${state.stockLogs};${state.logsPerStere};${state.calibrationStartTotalConsumed};${state.calibrationSteres || ''};${state.calibrationInitialStock}`;
+            const settings = `${state.stockLogs};${state.logsPerStere};${state.calibrationStartTotalConsumed};${state.calibrationSteres || ''};${state.calibrationInitialStock};${state.stockSetAt};${state.calibrationStartTs}`;
             if (state.data.length === 0) {
                 csv += `;;${settings}\n`;
             }
             state.data.forEach((d, i) => {
                 const dt = d.date;
                 const dateStr = `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())} ${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
-                csv += `${dateStr};${d.logs};${i === 0 ? settings : ';;;;'}\n`;
+                csv += `${dateStr};${d.logs};${i === 0 ? settings : ';;;;;;'}\n`;
             });
             return csv;
         }
@@ -1329,12 +1417,13 @@ Tes données ne sont que sur ce téléphone : sauvegarde-les de temps en temps.`
             const f = input.files[0]; if (!f) return;
             const r = new FileReader();
             r.onload = async e => {
-                const lines = String(e.target.result).replace(/^﻿/, '').split(/\r\n|\r|\n/).filter(l => l.trim().length > 0);
+                const lines = String(e.target.result).replace(/^\uFEFF/, '').split(/\r\n|\r|\n/).filter(l => l.trim().length > 0);
                 const parsed = [];
                 let settings = null;
                 lines.forEach((l, index) => {
                     if (index === 0 && l.toLowerCase().includes('date')) return;
-                    const cols = l.split(/[;,\t]/).map(c => c.replace(/"/g, '').trim());
+                    // Séparateur : point-virgule si présent (format de l'app), sinon virgule ou tabulation
+                    const cols = l.split(l.includes(';') ? ';' : /[,\t]/).map(c => c.replace(/"/g, '').trim());
                     if (cols.length < 2) return;
                     const dobj = parseDate(cols[0]);
                     const val = parseInt(cols[1].replace(/[^0-9-]/g, ''));
@@ -1348,7 +1437,9 @@ Tes données ne sont que sur ce téléphone : sauvegarde-les de temps en temps.`
                             ratio: parseInt(cols[3]) || 150,
                             calibConsumed: parseInt(cols[4]) || 0,
                             calibSteres: parseFloat(String(cols[5] || '').replace(',', '.')) || 0,
-                            calibInitStock: parseInt(cols[6]) || 0
+                            calibInitStock: parseInt(cols[6]) || 0,
+                            stockSetAt: parseInt(cols[7]) || 0,
+                            calibStartTs: parseInt(cols[8]) || 0
                         };
                     }
                 });
@@ -1359,7 +1450,7 @@ Tes données ne sont que sur ce téléphone : sauvegarde-les de temps en temps.`
                     return;
                 }
                 const ok = await CustomModal.confirm("Restaurer cette sauvegarde ?",
-                    `Le fichier contient <b class="text-white">${parsed.length} flambées</b>${settings ? ` et un stock de ${settings.stock} bûches` : ''}.\n\nElles vont <b class="text-white">remplacer</b> les ${state.data.length} flambées actuellement dans l'app. Une copie de sécurité de tes données actuelles est gardée sur le téléphone.`, 'Remplacer');
+                    `Le fichier contient <b class="text-white">${plural(parsed.length, 'flambée')}</b>${settings ? ` et un stock de ${plural(settings.stock, 'bûche')}` : ''}.\n\nCela va <b class="text-white">remplacer</b> ce qu'il y a dans l'app (${plural(state.data.length, 'flambée')}). Tes données actuelles sont mises de côté : tu pourras y revenir depuis les Réglages.`, 'Remplacer');
                 if (!ok) return;
 
                 try { const cur = localStorage.getItem(STORAGE_KEY); if (cur) localStorage.setItem(BACKUP_BEFORE_IMPORT_KEY, cur); } catch (err) { }
@@ -1370,6 +1461,8 @@ Tes données ne sont que sur ce téléphone : sauvegarde-les de temps en temps.`
                     state.logsPerStere = settings.ratio;
                     state.calibrationSteres = settings.calibSteres;
                     state.calibrationInitialStock = settings.calibInitStock;
+                    state.stockSetAt = settings.stockSetAt;
+                    state.calibrationStartTs = settings.calibStartTs;
                     // Anciennes sauvegardes : la colonne contenait une date (timestamp) au lieu d'un total
                     state.calibrationStartTotalConsumed = settings.calibConsumed > 1e12
                         ? state.data.filter(d => d.ts < settings.calibConsumed).reduce((s, d) => s + d.logs, 0)
@@ -1377,9 +1470,23 @@ Tes données ne sont que sur ce téléphone : sauvegarde-les de temps en temps.`
                 }
                 state.setupDone = true;
                 save(); updateUI();
-                await CustomModal.alert("Vision retrouvée", `<b class="text-white">${parsed.length} flambées</b> ont été restaurées.`);
+                await CustomModal.alert("Vision retrouvée", `<b class="text-white">${plural(parsed.length, 'flambée')}</b> ${parsed.length >= 2 ? 'ont été restaurées' : 'a été restaurée'}.`);
             };
             r.readAsText(f);
+        }
+
+        async function restoreBeforeImport() {
+            let saved = null;
+            try { saved = localStorage.getItem(BACKUP_BEFORE_IMPORT_KEY); } catch (e) { }
+            if (!saved) return;
+            const ok = await CustomModal.confirm("Revenir en arrière ?", "Tu vas retrouver les données que tu avais juste avant la dernière restauration. Les données actuelles seront remplacées.", 'Revenir');
+            if (!ok) return;
+            try {
+                localStorage.setItem(STORAGE_KEY, saved);
+                localStorage.removeItem(BACKUP_BEFORE_IMPORT_KEY);
+            } catch (e) { }
+            load(); updateUI();
+            await CustomModal.alert("C'est fait", "Tes anciennes données sont revenues.");
         }
 
         // ---------- Démarrage ----------
@@ -1388,16 +1495,15 @@ Tes données ne sont que sur ce téléphone : sauvegarde-les de temps en temps.`
             document.getElementById('random-quote').textContent = CITATIONS[Math.floor(Math.random() * CITATIONS.length)];
 
             const dateEl = document.getElementById('add-date');
-            dateEl.addEventListener('input', () => {
-                state.dateTouched = true;
-                document.getElementById('date-hint').textContent = '(date choisie)';
-            });
+            dateEl.addEventListener('input', onDateEdited);
+            dateEl.addEventListener('change', onDateEdited);
             document.getElementById('add-buches').addEventListener('input', refreshAddButton);
             // Quand on revient dans l'app, l'heure et les calculs se remettent à jour
             document.addEventListener('visibilitychange', () => { if (!document.hidden) { refreshDateField(); updateUI(); } });
             setInterval(refreshDateField, 30000);
 
             load();
+            if (migrated) save();
             resetDateField();
             refreshAddButton();
             updateUI();
