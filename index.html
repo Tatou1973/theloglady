@@ -8,11 +8,11 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="The Log Lady">
-    <link rel="apple-touch-icon" href="logo2.jpg?v=28">
+    <link rel="apple-touch-icon" href="logo2.jpg?v=29">
 
     <title>The Log Lady</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap" rel="stylesheet">
     
     <script>
@@ -147,16 +147,16 @@
             font-weight: bold;
         }
     </style>
-</head>
+
 <body>
 
     <!-- ============================================== -->
-    <!-- MODAL CUSTOM                                   -->
+    <!-- FENÊTRE DE DIALOGUE                            -->
     <!-- ============================================== -->
     <div id="custom-modal" class="hidden fixed inset-0 z-[999] flex items-center justify-center bg-black/90 backdrop-blur-sm px-4 transition-opacity duration-200">
-        <div class="bg-tp-c2 border-2 border-tp-c5 rounded-2xl p-6 w-full max-w-sm shadow-[0_0_40px_rgba(115,38,18,0.3)] transform scale-95 opacity-0" id="custom-modal-box">
+        <div class="bg-tp-c2 border-2 border-tp-c5 rounded-2xl p-6 w-full max-w-sm shadow-[0_0_40px_rgba(115,38,18,0.3)] transform scale-95 opacity-0 max-h-[85vh] overflow-y-auto custom-scrollbar" id="custom-modal-box">
             <h3 id="custom-modal-title" class="text-lg font-black text-tp-gold mb-2 flex items-center gap-2">Titre</h3>
-            <p id="custom-modal-message" class="text-sm text-tp-c9 mb-5 leading-relaxed whitespace-pre-line">Message</p>
+            <div id="custom-modal-message" class="text-sm text-tp-c9 mb-5 leading-relaxed whitespace-pre-line">Message</div>
             <input type="text" id="custom-modal-input" class="hidden w-full bg-tp-c1 border border-tp-c4 rounded-xl p-3 text-white mb-5 outline-none focus:border-tp-c8 transition-colors font-bold text-center text-lg" autocomplete="off">
             <div class="flex justify-end gap-3 mt-2">
                 <button id="custom-modal-cancel" class="hidden px-5 py-2.5 text-sm font-bold text-tp-c9 bg-tp-c1 hover:bg-tp-c3 rounded-xl btn-press transition-colors border border-tp-c4">Annuler</button>
@@ -165,213 +165,231 @@
         </div>
     </div>
 
+    <!-- PETIT MESSAGE "AJOUTÉ · ANNULER" -->
+    <div id="toast" class="hidden fixed left-3 right-3 z-[500] flex items-center justify-between gap-3 bg-tp-c2 border border-tp-c5 rounded-xl px-4 py-3 shadow-[0_4px_25px_rgba(0,0,0,0.9)]" style="bottom: calc(80px + var(--safe-area-bottom));">
+        <span id="toast-text" class="text-sm font-bold text-tp-c10"></span>
+        <button id="toast-undo" class="text-sm font-black text-tp-gold uppercase tracking-wide btn-press">Annuler</button>
+    </div>
+
     <!-- ============================================== -->
-    <!-- EN-TÊTE GLOBAL                                 -->
+    <!-- EN-TÊTE                                        -->
     <!-- ============================================== -->
     <header class="pt-2 pb-2 px-3">
         <div class="flex justify-between items-start">
             <div class="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
                 <div class="w-12 h-12 sm:w-14 sm:h-14 relative flex items-center justify-center rounded-full overflow-hidden border-2 border-tp-gold shadow-[0_0_15px_rgba(232,176,66,0.2)] shrink-0 bg-tp-c1">
-                    <img src="logo2.jpg?v=28" alt="Log Lady Logo" class="w-full h-full object-cover">
+                    <img src="logo2.jpg?v=29" alt="Log Lady Logo" class="w-full h-full object-cover">
                 </div>
                 <div class="flex flex-col justify-center min-w-0">
                     <h1 class="text-[20px] sm:text-2xl font-black tracking-tight text-tp-gold drop-shadow-sm uppercase leading-none" style="text-shadow: 2px 2px 4px rgba(0,0,0,0.8);">THE LOG LADY</h1>
-                    <p class="text-tp-c10/70 text-[11px] sm:text-xs font-medium mt-1 truncate" id="last-date-mobile">Aucune donnée</p>
+                    <p class="text-tp-c10/70 text-[11px] sm:text-xs font-medium mt-1 truncate" id="last-date-mobile">Aucun feu enregistré</p>
                 </div>
             </div>
             <div class="shrink-0 mt-0.5 ml-2">
-                <button onclick="exportCSV()" class="bg-tp-c2 p-2 rounded-full shadow-sm text-tp-c10 btn-press border border-tp-c4 flex items-center justify-center hover:bg-tp-c3 transition-colors" title="Sauvegarder et Exporter">
-                    <span style="font-size: 1rem;">💾</span>
-                </button>
+                <button onclick="showHelp()" class="bg-tp-c2 w-9 h-9 rounded-full shadow-sm text-tp-gold font-black btn-press border border-tp-c4 flex items-center justify-center hover:bg-tp-c3 transition-colors" title="Comment ça marche ?">?</button>
             </div>
         </div>
     </header>
 
 
     <!-- ============================================== -->
-    <!-- Onglet 1 : FOYER (Saisie)                      -->
+    <!-- Onglet 1 : FOYER                               -->
     <!-- ============================================== -->
     <div id="tab-dashboard" class="tab-content active">
 
-        <!-- CITATION ALÉATOIRE -->
-        <div class="w-full flex justify-center items-center mt-1 mb-8 px-2">
-            <span id="random-quote" class="font-script text-tp-gold/60 text-base sm:text-lg transform -rotate-1 text-center leading-tight" style="text-shadow: 1px 1px 3px rgba(0,0,0,0.8);">
-                <!-- Géré par JS -->
-            </span>
+        <div class="w-full flex justify-center items-center mt-1 mb-6 px-2">
+            <span id="random-quote" class="font-script text-tp-gold/60 text-base sm:text-lg transform -rotate-1 text-center leading-tight" style="text-shadow: 1px 1px 3px rgba(0,0,0,0.8);"></span>
         </div>
 
-        <!-- FAKE LOGS DIANE -->
         <div class="w-full text-left pl-1 mb-1">
-            <div id="diane-logs" class="font-mono text-[7px] text-tp-c9/50 uppercase tracking-widest leading-none truncate h-[10px]" style="text-shadow: 0 0 2px rgba(189, 120, 106, 0.2);">
-                <!-- Injecté par JS -->
+            <div id="diane-logs" class="font-mono text-[7px] text-tp-c9/50 uppercase tracking-widest leading-none truncate h-[10px]" style="text-shadow: 0 0 2px rgba(189, 120, 106, 0.2);"></div>
+        </div>
+
+        <!-- BIENVENUE (premier lancement) -->
+        <div id="welcome-card" class="hidden ios-card p-4 border-tp-gold/40">
+            <h2 class="text-base font-black text-tp-gold mb-2">🦉 Bienvenue</h2>
+            <p class="text-sm text-tp-c10 leading-relaxed mb-3">La Log Lady compte les bûches que tu brûles pour te dire <b class="text-white">combien de temps ton bois va durer</b>.</p>
+            <ol class="text-sm text-tp-c10 leading-relaxed space-y-2 mb-4">
+                <li><b class="text-tp-gold">1.</b> Indique combien de bois tu as.</li>
+                <li><b class="text-tp-gold">2.</b> À chaque flambée, note le nombre de bûches mises dans le poêle.</li>
+                <li><b class="text-tp-gold">3.</b> Quand ton tas est vide, dis-le à l'app : elle apprendra combien de bûches il y a vraiment dans un stère.</li>
+            </ol>
+            <div class="flex flex-col gap-2">
+                <button onclick="declareDelivery()" class="w-full bg-gradient-to-r from-tp-c6 to-tp-c7 text-white py-2.5 rounded-lg font-bold text-sm btn-press border border-tp-c7">📦 J'ai du bois, en stères</button>
+                <button onclick="adjustStockManually()" class="w-full bg-tp-c2 text-tp-c10 py-2.5 rounded-lg font-bold text-sm btn-press border border-tp-c4">✏️ Je préfère compter en bûches</button>
+                <button onclick="skipWelcome()" class="w-full text-tp-c9 py-1 text-xs font-bold btn-press">Plus tard</button>
             </div>
         </div>
 
-        <!-- Saisie Rapide (Compteur) -->
+        <!-- RAPPEL DE SAUVEGARDE -->
+        <div id="backup-banner" class="hidden ios-card p-3 border-tp-gold/40 flex items-center justify-between gap-3">
+            <p class="text-xs text-tp-c10 leading-snug flex-1" id="backup-banner-text">Tes données ne sont que sur ce téléphone.</p>
+            <button onclick="exportCSV()" class="text-xs font-black text-white bg-tp-c6 px-3 py-2 rounded-lg btn-press whitespace-nowrap border border-tp-c7">💾 Sauvegarder</button>
+        </div>
+
+        <!-- UNE FLAMBÉE -->
         <div class="ios-card p-3 sm:p-4 border-tp-c5/50 shadow-[0_0_20px_rgba(115,38,18,0.2)] mt-0 mb-3">
             <h2 class="text-sm font-bold text-tp-gold uppercase tracking-wide mb-3 flex items-center gap-2 border-b border-tp-c4 pb-1.5 drop-shadow-sm">
-                <span class="text-base">🔥</span> FOYER
+                <span class="text-base">🔥</span> Une flambée
             </h2>
             <div class="flex flex-col gap-3">
-                <input type="datetime-local" id="add-date" class="w-full bg-tp-c1 p-2 rounded-xl font-bold text-sm border border-tp-c4 text-white outline-none focus:border-tp-c8 transition-colors text-center" style="color-scheme: dark;">
-                
-                <div class="flex items-center justify-between bg-tp-c1 rounded-xl p-2 border border-tp-c4">
-                    <button onclick="adjustCounter(-1)" class="w-10 h-10 bg-tp-c2 rounded-xl shadow-sm text-2xl font-black text-tp-c8 btn-press flex items-center justify-center border border-tp-c4 hover:bg-tp-c3 transition-colors">-</button>
-                    <div class="flex items-baseline justify-center gap-1.5">
-                        <input type="number" id="add-buches" value="1" class="w-16 bg-transparent text-center font-black text-3xl text-white m-0 p-0 outline-none">
-                        <span class="text-sm text-tp-c9 font-bold uppercase tracking-wide">bûches</span>
-                    </div>
-                    <button onclick="adjustCounter(1)" class="w-10 h-10 bg-tp-c2 rounded-xl shadow-sm text-2xl font-black text-tp-c8 btn-press flex items-center justify-center border border-tp-c4 hover:bg-tp-c3 transition-colors">+</button>
-                </div>
-                
-                <div class="flex gap-2 justify-center mt-0 mb-1">
-                    <button onclick="setCounter(2)" class="flex-1 py-1.5 bg-tp-c2 text-tp-c10 border border-tp-c4 text-sm font-bold rounded-lg btn-press hover:bg-tp-c3 transition-colors">Petit (2)</button>
-                    <button onclick="setCounter(4)" class="flex-1 py-1.5 bg-tp-c2 text-tp-c10 border border-tp-c4 text-sm font-bold rounded-lg btn-press hover:bg-tp-c3 transition-colors">Moyen (4)</button>
-                    <button onclick="setCounter(6)" class="flex-1 py-1.5 bg-tp-c2 text-tp-c10 border border-tp-c4 text-sm font-bold rounded-lg btn-press hover:bg-tp-c3 transition-colors">Gros (6)</button>
+                <div>
+                    <label for="add-date" class="text-[10px] font-bold text-tp-c9 uppercase tracking-widest block mb-1">Quand ? <span id="date-hint" class="normal-case tracking-normal font-medium text-tp-c10/60">(maintenant)</span></label>
+                    <input type="datetime-local" id="add-date" class="w-full bg-tp-c1 p-2 rounded-xl font-bold text-sm border border-tp-c4 text-white outline-none focus:border-tp-c8 transition-colors text-center" style="color-scheme: dark;">
                 </div>
 
-                <button onclick="addNewEntry()" class="w-full bg-gradient-to-r from-tp-c6 to-tp-c7 text-white py-2 px-3 rounded-lg font-bold text-xs btn-press shadow-[0_0_15px_rgba(171,20,24,0.3)] mt-0 border border-tp-c7 tracking-wide flex justify-center items-center gap-2">
-                    🔥 AJOUTER AU FOYER
+                <div>
+                    <span class="text-[10px] font-bold text-tp-c9 uppercase tracking-widest block mb-1">Combien de bûches ?</span>
+                    <div class="flex items-center justify-between bg-tp-c1 rounded-xl p-2 border border-tp-c4">
+                        <button onclick="adjustCounter(-1)" aria-label="Une bûche de moins" class="w-10 h-10 bg-tp-c2 rounded-xl shadow-sm text-2xl font-black text-tp-c8 btn-press flex items-center justify-center border border-tp-c4 hover:bg-tp-c3 transition-colors">-</button>
+                        <div class="flex items-baseline justify-center gap-1.5">
+                            <input type="number" id="add-buches" value="1" min="1" inputmode="numeric" class="w-16 bg-transparent text-center font-black text-3xl text-white m-0 p-0 outline-none">
+                            <span class="text-sm text-tp-c9 font-bold uppercase tracking-wide">bûches</span>
+                        </div>
+                        <button onclick="adjustCounter(1)" aria-label="Une bûche de plus" class="w-10 h-10 bg-tp-c2 rounded-xl shadow-sm text-2xl font-black text-tp-c8 btn-press flex items-center justify-center border border-tp-c4 hover:bg-tp-c3 transition-colors">+</button>
+                    </div>
+                </div>
+
+                <div class="flex gap-2 justify-center mt-0 mb-1">
+                    <button onclick="setCounter(2)" class="flex-1 py-1.5 bg-tp-c2 text-tp-c10 border border-tp-c4 text-sm font-bold rounded-lg btn-press hover:bg-tp-c3 transition-colors">Petit feu · 2</button>
+                    <button onclick="setCounter(4)" class="flex-1 py-1.5 bg-tp-c2 text-tp-c10 border border-tp-c4 text-sm font-bold rounded-lg btn-press hover:bg-tp-c3 transition-colors">Moyen · 4</button>
+                    <button onclick="setCounter(6)" class="flex-1 py-1.5 bg-tp-c2 text-tp-c10 border border-tp-c4 text-sm font-bold rounded-lg btn-press hover:bg-tp-c3 transition-colors">Gros · 6</button>
+                </div>
+
+                <button onclick="addNewEntry()" id="add-btn" class="w-full bg-gradient-to-r from-tp-c6 to-tp-c7 text-white py-2.5 px-3 rounded-lg font-bold text-sm btn-press shadow-[0_0_15px_rgba(171,20,24,0.3)] mt-0 border border-tp-c7 tracking-wide flex justify-center items-center gap-2">
+                    🔥 Ajouter 1 bûche au feu
                 </button>
             </div>
         </div>
 
-        <!-- KPI Grid -->
+        <!-- CHIFFRES -->
         <div class="grid grid-cols-2 gap-3 mb-3 w-full">
             <div class="ios-card p-4 mb-0 flex flex-col justify-center">
-                <span class="text-[10px] font-bold text-tp-c9 uppercase tracking-widest">30 Jours</span>
+                <span class="text-[10px] font-bold text-tp-c9 uppercase tracking-widest">30 derniers jours</span>
                 <div class="text-2xl font-black mt-1 flex items-baseline gap-1">
                     <span id="kpi-30d" class="text-tp-c8">0</span><small class="text-xs font-bold text-tp-c8">bûches</small>
                 </div>
             </div>
             <div class="ios-card p-4 mb-0 flex flex-col justify-center">
-                <span class="text-[10px] font-bold text-tp-c9 uppercase tracking-widest">Moyenne</span>
+                <span class="text-[10px] font-bold text-tp-c9 uppercase tracking-widest">En moyenne</span>
                 <div class="text-2xl font-black mt-1 flex items-baseline gap-1">
-                    <span id="kpi-avg" class="text-tp-c8">0.0</span><small class="text-xs font-bold text-tp-c8">/ j</small>
+                    <span id="kpi-avg" class="text-tp-c8">0</span><small class="text-xs font-bold text-tp-c8">bûches / jour</small>
                 </div>
             </div>
         </div>
 
-        <!-- Autonomie Card -->
+        <!-- MON TAS DE BOIS -->
         <div class="ios-card p-4 sm:p-5 bg-gradient-to-br from-tp-c3 to-tp-c1 relative overflow-hidden border border-tp-c5 shadow-[0_4px_25px_rgba(0,0,0,0.8)]">
-            <div class="flex justify-between items-start relative z-10">
-                <div>
-                    <span class="text-[10px] font-bold text-tp-c9 uppercase tracking-widest">L'estimation de la bûche</span>
-                    <div class="text-4xl font-black mt-2 text-tp-c8 drop-shadow-md" id="kpi-autonomie">0</div>
-                    <p id="kpi-autonomie-texte" class="text-tp-c8 text-xs font-bold mt-1">Jours restants</p>
+            <h2 class="text-sm font-bold text-tp-gold uppercase tracking-wide mb-3 flex items-center gap-2 border-b border-tp-c4 pb-1.5 drop-shadow-sm">
+                <span class="text-base">🪵</span> Mon tas de bois
+            </h2>
+            <div class="flex justify-between items-start gap-3">
+                <div class="min-w-0">
+                    <span class="text-[10px] font-bold text-tp-c9 uppercase tracking-widest">Il te reste environ</span>
+                    <div class="text-4xl font-black mt-1 text-tp-c8 drop-shadow-md leading-none" id="kpi-autonomie">–</div>
+                    <p id="kpi-autonomie-texte" class="text-tp-c8 text-xs font-bold mt-1">&nbsp;</p>
                 </div>
                 <div class="text-right flex flex-col items-end shrink-0">
-                    <span class="text-[10px] font-bold text-tp-c9 uppercase tracking-widest">Stock Estimé</span>
-                    <div class="mt-1 bg-tp-c1/80 px-2.5 py-1.5 rounded-xl border border-tp-c4 flex flex-col items-end cursor-pointer active:scale-95 transition-transform shadow-inner" onclick="adjustStockManually()" title="Modifier le stock manuellement">
-                        <div class="flex items-baseline gap-1">
-                            <span id="stock-buches-display" class="text-white font-black text-xl underline decoration-dashed decoration-tp-c5 underline-offset-4">0</span>
-                            <span class="text-[10px] text-tp-c10/80 ml-1">✏️</span>
-                        </div>
-                        <div class="text-[9px] text-tp-c9 mt-1 font-medium">Ratio: <span id="ratio-display" class="text-tp-c10">150</span> b./stère</div>
-                    </div>
-                    
-                    <button onclick="declareDelivery()" class="mt-2 text-[11px] font-bold text-white bg-tp-c2 px-2.5 py-1.5 rounded-lg shadow-sm hover:bg-tp-c3 transition-colors flex items-center gap-1.5 active:scale-95 border border-tp-c4">
-                        <span>📦</span> + Livraison
+                    <span class="text-[10px] font-bold text-tp-c9 uppercase tracking-widest">En stock</span>
+                    <button class="mt-1 bg-tp-c1/80 px-2.5 py-1.5 rounded-xl border border-tp-c4 flex flex-col items-end active:scale-95 transition-transform shadow-inner" onclick="adjustStockManually()" title="Corriger le stock">
+                        <span class="flex items-baseline gap-1">
+                            <span id="stock-buches-display" class="text-white font-black text-xl">0</span>
+                            <span class="text-[10px] text-tp-c10/80">bûches ✏️</span>
+                        </span>
+                        <span class="text-[10px] text-tp-c9 mt-0.5 font-medium" id="stock-steres-display">≈ 0 stère</span>
                     </button>
                 </div>
             </div>
+            <p id="kpi-basis" class="text-[10px] text-tp-c10/60 mt-3 leading-snug"></p>
 
-            <!-- Zone de Calibrage -->
-            <div class="relative z-10 mt-3 pt-3 border-t border-tp-c4 flex justify-between items-center gap-2">
-                <div class="text-[10px] sm:text-xs text-tp-c10 leading-snug flex-1">
-                    Stock épuisé ? <br>Recalculer le rendement.
-                </div>
-                <button onclick="calibrateStock()" class="text-[11px] font-black text-white bg-tp-c8 px-3 py-1.5 rounded-lg btn-press whitespace-nowrap shadow-[0_0_15px_rgba(181,88,63,0.4)] hover:bg-tp-c7">
-                    🪫 Calibrer
+            <div class="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-tp-c4">
+                <button onclick="declareDelivery()" class="text-xs font-bold text-white bg-tp-c2 px-2 py-2.5 rounded-lg shadow-sm hover:bg-tp-c3 transition-colors flex items-center justify-center gap-1.5 btn-press border border-tp-c4">
+                    📦 J'ai reçu du bois
+                </button>
+                <button onclick="calibrateStock()" class="text-xs font-bold text-white bg-tp-c2 px-2 py-2.5 rounded-lg shadow-sm hover:bg-tp-c3 transition-colors flex items-center justify-center gap-1.5 btn-press border border-tp-c4">
+                    🪫 Mon tas est vide
                 </button>
             </div>
+            <p id="calib-status" class="text-[10px] text-tp-c10/60 mt-2 leading-snug"></p>
         </div>
     </div>
 
 
     <!-- ============================================== -->
-    <!-- Onglet 2 : VISIONS (Analyses)                  -->
+    <!-- Onglet 2 : VISIONS (statistiques)              -->
     <!-- ============================================== -->
     <div id="tab-analytics" class="tab-content">
-        
-        <!-- ESPACEUR D'ALIGNEMENT HAUT -->
-        <div class="h-[72px] w-full"></div>
+        <div class="h-[16px] w-full"></div>
 
-        <div class="ios-card p-4">
-            <h2 class="text-sm font-bold text-tp-gold uppercase tracking-wide mb-3 flex items-center gap-2 border-b border-tp-c4 pb-1.5 drop-shadow-sm">
-                <span class="text-base">👁️</span> VISIONS
-            </h2>
-            <h3 class="text-[11px] font-bold text-tp-c9 uppercase tracking-widest mb-3">Consommation par Année</h3>
-            <div id="year-grid-mobile" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        <div id="analytics-empty" class="hidden ios-card p-6 text-center">
+            <div class="text-3xl mb-2 opacity-70">👁️</div>
+            <p class="text-sm text-tp-c10">Les visions apparaîtront après tes premières flambées.</p>
         </div>
 
-        <!-- Extrêmes & Records -->
-        <div class="ios-card p-4">
-            <h3 class="text-[11px] font-bold text-tp-c9 uppercase tracking-widest mb-3">RECORDS</h3>
-            <div class="grid grid-cols-2 gap-2">
-                <div class="bg-tp-c1/60 p-3 rounded-xl border border-tp-c4">
-                    <span class="text-[9px] text-tp-c10/70 uppercase font-bold block mb-1">🔥 Plus gourmande</span>
-                    <div id="ext-max-year" class="text-xl font-black text-tp-c10">----</div>
-                    <div id="ext-max-year-val" class="text-xs font-bold text-tp-c8 mt-1">0 bûches</div>
-                </div>
-                <div class="bg-tp-c1/60 p-3 rounded-xl border border-tp-c4">
-                    <span class="text-[9px] text-tp-c10/70 uppercase font-bold block mb-1">🌱 Plus économe</span>
-                    <div id="ext-min-year" class="text-xl font-black text-tp-c10">----</div>
-                    <div id="ext-min-year-val" class="text-xs font-bold text-tp-c9 mt-1">0 bûches</div>
-                </div>
-                <div class="bg-tp-c1/60 p-3 rounded-xl border border-tp-c4 col-span-2 flex flex-row justify-between items-center gap-2">
-                    <div class="min-w-0 flex-1">
-                        <span class="text-[9px] text-tp-c10/70 uppercase font-bold block mb-1">❄️ Mois Record</span>
-                        <div id="ext-max-month" class="text-lg sm:text-xl font-black text-tp-c10 leading-tight capitalize truncate">----</div>
+        <div id="analytics-content">
+            <div class="ios-card p-4">
+                <h2 class="text-sm font-bold text-tp-gold uppercase tracking-wide mb-1 flex items-center gap-2 border-b border-tp-c4 pb-1.5 drop-shadow-sm">
+                    <span class="text-base">👁️</span> VISIONS
+                </h2>
+                <p class="text-[10px] text-tp-c10/60 mb-3">Un hiver va du 1er septembre au 31 août.</p>
+                <h3 class="text-[11px] font-bold text-tp-c9 uppercase tracking-widest mb-3">Bûches brûlées par hiver</h3>
+                <div id="year-grid-mobile" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+            </div>
+
+            <div class="ios-card p-4">
+                <h3 class="text-[11px] font-bold text-tp-c9 uppercase tracking-widest mb-3">Records</h3>
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="bg-tp-c1/60 p-3 rounded-xl border border-tp-c4">
+                        <span class="text-[9px] text-tp-c10/70 uppercase font-bold block mb-1">🔥 Hiver le plus gourmand</span>
+                        <div id="ext-max-year" class="text-xl font-black text-tp-c10">----</div>
+                        <div id="ext-max-year-val" class="text-xs font-bold text-tp-c8 mt-1">–</div>
                     </div>
-                    <div id="ext-max-month-val" class="text-sm font-black text-tp-c8 bg-tp-c1 px-2 py-1 rounded-lg border border-tp-c9 shrink-0 whitespace-nowrap">0 bûches</div>
+                    <div class="bg-tp-c1/60 p-3 rounded-xl border border-tp-c4">
+                        <span class="text-[9px] text-tp-c10/70 uppercase font-bold block mb-1">🌱 Hiver le plus économe</span>
+                        <div id="ext-min-year" class="text-xl font-black text-tp-c10">----</div>
+                        <div id="ext-min-year-val" class="text-xs font-bold text-tp-c9 mt-1">–</div>
+                    </div>
+                    <div class="bg-tp-c1/60 p-3 rounded-xl border border-tp-c4 col-span-2 flex flex-row justify-between items-center gap-2">
+                        <div class="min-w-0 flex-1">
+                            <span class="text-[9px] text-tp-c10/70 uppercase font-bold block mb-1">❄️ Mois record</span>
+                            <div id="ext-max-month" class="text-lg sm:text-xl font-black text-tp-c10 leading-tight capitalize truncate">----</div>
+                        </div>
+                        <div id="ext-max-month-val" class="text-sm font-black text-tp-c8 bg-tp-c1 px-2 py-1 rounded-lg border border-tp-c9 shrink-0 whitespace-nowrap">–</div>
+                    </div>
                 </div>
             </div>
-        </div>
-        
-        <!-- Comparaison Mensuelle (MoM) -->
-        <div class="ios-card p-4 overflow-hidden">
-            <h3 class="text-[11px] font-bold text-tp-c9 uppercase tracking-widest mb-3">Comparaison Mensuelle</h3>
-            <div class="overflow-x-auto custom-scrollbar pb-2">
-                <div class="chart-container" style="min-width: 600px; height: 200px;">
-                    <canvas id="chart-mom-mobile"></canvas>
-                </div>
-            </div>
-        </div>
 
-        <!-- Comparaison des Années (YoY Line) -->
-        <div class="ios-card p-4 overflow-hidden">
-            <h3 class="text-[11px] font-bold text-tp-c9 uppercase tracking-widest mb-3">Superposition des années</h3>
-            <div id="filter-yoy" class="flex flex-wrap gap-2 mb-3"></div>
-            <div class="overflow-x-auto custom-scrollbar pb-2">
-                <div class="chart-container" style="min-width: 600px; height: 200px;">
-                    <canvas id="chart-yoy-mobile"></canvas>
+            <div class="ios-card p-4">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2">
+                    <div>
+                        <h3 class="text-[11px] font-bold text-tp-c9 uppercase tracking-widest mb-1">Cet hiver, au fil des mois</h3>
+                        <p class="text-xs font-bold text-tp-c10" id="pace-ytd-summary">–</p>
+                    </div>
+                    <select id="pace-compare-select" class="bg-tp-c1 border border-tp-c4 text-xs font-bold p-2 rounded-lg text-tp-c10 outline-none focus:border-tp-c8 transition-colors" onchange="updatePaceChart()">
+                        <option value="none">Comparer avec…</option>
+                    </select>
+                </div>
+                <div class="chart-container" style="height: 200px;">
+                    <canvas id="chart-pace-mobile"></canvas>
                 </div>
             </div>
-        </div>
 
-        <!-- Trajectoire -->
-        <div class="ios-card p-4">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2">
-                <div>
-                    <h3 class="text-[11px] font-bold text-tp-c9 uppercase tracking-widest mb-1">Trajectoire Annuelle</h3>
-                    <p class="text-xs font-bold text-tp-c10" id="pace-ytd-summary">Depuis janvier : -- bûches</p>
+            <div class="ios-card p-4 overflow-hidden">
+                <h3 class="text-[11px] font-bold text-tp-c9 uppercase tracking-widest mb-3">Mois par mois, chaque hiver</h3>
+                <div id="filter-yoy" class="flex flex-wrap gap-2 mb-3"></div>
+                <div class="overflow-x-auto custom-scrollbar pb-2">
+                    <div class="chart-container" style="min-width: 600px; height: 200px;">
+                        <canvas id="chart-mom-mobile"></canvas>
+                    </div>
                 </div>
-                <select id="pace-compare-select" class="bg-tp-c1 border border-tp-c4 text-xs font-bold p-2 rounded-lg text-tp-c10 outline-none focus:border-tp-c8 transition-colors" onchange="window.updatePaceChart()">
-                    <option value="none">Comparer avec...</option>
-                </select>
             </div>
-            <div class="chart-container" style="height: 200px;">
-                <canvas id="chart-pace-mobile"></canvas>
-            </div>
-        </div>
 
-        <!-- Évolution Historique -->
-        <div class="ios-card p-4 overflow-hidden">
-            <h3 class="text-[11px] font-bold text-tp-c9 uppercase tracking-widest mb-3">Évolution Globale</h3>
-            <div class="overflow-x-auto custom-scrollbar pb-2">
-                <div class="chart-container" style="min-width: 600px; height: 200px;">
-                    <canvas id="chart-hist-mobile"></canvas>
+            <div class="ios-card p-4 overflow-hidden">
+                <h3 class="text-[11px] font-bold text-tp-c9 uppercase tracking-widest mb-3">Depuis le début</h3>
+                <div class="overflow-x-auto custom-scrollbar pb-2">
+                    <div class="chart-container" style="min-width: 600px; height: 200px;">
+                        <canvas id="chart-hist-mobile"></canvas>
+                    </div>
                 </div>
             </div>
         </div>
@@ -382,19 +400,17 @@
     <!-- Onglet 3 : JOURNAL                             -->
     <!-- ============================================== -->
     <div id="tab-history" class="tab-content">
-        
-        <!-- ESPACEUR D'ALIGNEMENT HAUT (Pour correspondre au Foyer) -->
-        <div class="h-[72px] w-full"></div>
-        
+        <div class="h-[16px] w-full"></div>
         <div class="ios-card overflow-hidden">
             <div class="p-3 sm:p-4 border-b border-tp-c4 shadow-[0_0_20px_rgba(115,38,18,0.2)]">
-                <h2 class="text-sm font-bold text-tp-gold uppercase tracking-wide mb-3 flex items-center gap-2 drop-shadow-sm">
+                <h2 class="text-sm font-bold text-tp-gold uppercase tracking-wide mb-2 flex items-center gap-2 drop-shadow-sm">
                     <span class="text-base">📜</span> JOURNAL
                 </h2>
                 <div class="flex justify-between items-center border-t border-tp-c4 pt-2">
-                    <span class="text-[10px] font-bold text-tp-c9 uppercase tracking-widest">Historique des flambées</span>
+                    <span class="text-[10px] font-bold text-tp-c9 uppercase tracking-widest">Toutes les flambées</span>
                     <span id="entry-count" class="bg-tp-c2 text-tp-c10 border border-tp-c4 px-2.5 py-0.5 rounded-full font-bold text-xs">0</span>
                 </div>
+                <p class="text-[10px] text-tp-c10/60 mt-2">Une erreur ? Touche × pour effacer la ligne : les bûches retournent dans le stock.</p>
             </div>
             <div class="max-h-[65vh] overflow-y-auto custom-scrollbar">
                 <table class="w-full text-left text-sm">
@@ -404,11 +420,49 @@
         </div>
     </div>
 
-    <!-- VERSION INDICATOR -->
-    <div class="version-indicator mb-6">The Log Lady v28.0</div>
 
     <!-- ============================================== -->
-    <!-- Navigation Basse                               -->
+    <!-- Onglet 4 : RÉGLAGES                            -->
+    <!-- ============================================== -->
+    <div id="tab-settings" class="tab-content">
+        <div class="h-[16px] w-full"></div>
+
+        <div class="ios-card p-4">
+            <h2 class="text-sm font-bold text-tp-gold uppercase tracking-wide mb-3 flex items-center gap-2 border-b border-tp-c4 pb-1.5 drop-shadow-sm">
+                <span class="text-base">💾</span> Sauvegarde
+            </h2>
+            <p class="text-xs text-tp-c10 leading-relaxed mb-3">Tes données ne sont enregistrées <b class="text-white">que sur ce téléphone</b>. Sauvegarde-les de temps en temps : sur iPhone, choisis « Enregistrer dans Fichiers » puis iCloud Drive.</p>
+            <p class="text-[10px] text-tp-c9 mb-3" id="last-backup-text">Jamais sauvegardé.</p>
+            <div class="flex flex-col gap-2">
+                <button onclick="exportCSV()" class="w-full bg-gradient-to-r from-tp-c6 to-tp-c7 text-white py-2.5 rounded-lg font-bold text-sm btn-press border border-tp-c7">💾 Sauvegarder mes données</button>
+                <label class="w-full bg-tp-c2 text-tp-c10 py-2.5 rounded-lg font-bold text-sm btn-press border border-tp-c4 text-center cursor-pointer">
+                    📥 Restaurer une sauvegarde
+                    <input type="file" id="csv-mobile" accept=".csv,text/csv,text/plain" class="hidden" onchange="handleImport(this)">
+                </label>
+            </div>
+        </div>
+
+        <div class="ios-card p-4">
+            <h2 class="text-sm font-bold text-tp-gold uppercase tracking-wide mb-3 flex items-center gap-2 border-b border-tp-c4 pb-1.5 drop-shadow-sm">
+                <span class="text-base">🪵</span> Mon bois
+            </h2>
+            <button onclick="editRatio()" class="w-full flex justify-between items-center bg-tp-c1/60 p-3 rounded-xl border border-tp-c4 btn-press text-left">
+                <span>
+                    <span class="text-sm font-bold text-tp-c10 block">Bûches dans un stère</span>
+                    <span class="text-[10px] text-tp-c9" id="ratio-origin">Valeur de départ, à affiner</span>
+                </span>
+                <span class="text-white font-black text-lg"><span id="ratio-display">150</span> ✏️</span>
+            </button>
+        </div>
+
+        <div class="ios-card p-4">
+            <button onclick="showHelp()" class="w-full bg-tp-c2 text-tp-c10 py-2.5 rounded-lg font-bold text-sm btn-press border border-tp-c4">🦉 Comment ça marche ?</button>
+            <div class="version-indicator mt-3">The Log Lady v29</div>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- Navigation basse                               -->
     <!-- ============================================== -->
     <nav class="bottom-nav">
         <button onclick="setTab('dashboard')" id="nav-dashboard" class="nav-item active btn-press">
@@ -420,21 +474,27 @@
         <button onclick="setTab('history')" id="nav-history" class="nav-item btn-press">
             <span class="icon">📜</span><span>JOURNAL</span>
         </button>
-        <label class="nav-item cursor-pointer btn-press">
-            <span class="icon">📥</span><span>ARCHIVES</span>
-            <input type="file" id="csv-mobile" accept=".csv" class="hidden" onchange="handleImport(this)">
-        </label>
+        <button onclick="setTab('settings')" id="nav-settings" class="nav-item btn-press">
+            <span class="icon">⚙️</span><span>RÉGLAGES</span>
+        </button>
     </nav>
 
     <!-- ============================================== -->
-    <!-- SCRIPT APPLICATION                             -->
+    <!-- SCRIPT                                         -->
     <!-- ============================================== -->
     <script>
+        // Même clé que les versions précédentes : les données existantes sont reprises telles quelles.
         const STORAGE_KEY = 'buches_app_v1';
-        
-        const COLORS = ['#d09e8f', '#ab1418', '#b5583f', '#8d0e0e', '#732612', '#5b0808', '#bd786a', '#440606', '#2d0505', '#150000'];
+        const BACKUP_BEFORE_IMPORT_KEY = 'buches_app_v1_avant_import';
+        const DAY = 86400000;
+        const SEASON_START_MONTH = 8; // septembre (0 = janvier)
+
+        const COLORS = ['#e8b042', '#ab1418', '#d09e8f', '#b5583f', '#bd786a', '#8d0e0e', '#732612', '#f0d27a', '#ff6b4a', '#c9a227'];
         const MONTHS = ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Août", "Sep", "Oct", "Nov", "Déc"];
-        const MONTHS_FULL = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+        const MONTHS_FULL = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+        // Mois dans l'ordre d'un hiver : septembre → août
+        const SEASON_MONTHS = Array.from({ length: 12 }, (_, i) => (SEASON_START_MONTH + i) % 12);
+        const SEASON_LABELS = SEASON_MONTHS.map(m => MONTHS[m]);
 
         const CITATIONS = [
             "You can ask it now",
@@ -446,60 +506,66 @@
             "This is a message from the Log",
             "The dog ate so much Earth it died",
             "One day my log will have something to say about this",
-            "Sometime ideas, like men, jump up and say ‘hello’",
+            "Sometimes ideas, like men, jump up and say ‘hello’",
             "Some ideas arrive in the form of a dream",
             "The fire I speak of is not a kind fire",
             "Life, like music, has a rhythm",
             "Have you ever seen something startling that others cannot see?",
             "Is the cart in front of the horse?",
-            "There are clues everywhere–all around us",
+            "There are clues everywhere — all around us",
             "My log hears things I cannot hear",
-            "I carry a log – yes. Is it funny to you?"
+            "I carry a log — yes. Is it funny to you?"
         ];
 
-        const state = { 
-            data: [], 
-            stockLogs: 0, 
-            logsPerStere: 150, 
+        const state = {
+            data: [],
+            stockLogs: 0,
+            logsPerStere: 150,
+            ratioLearned: false,
             calibrationStartTotalConsumed: 0,
             calibrationSteres: 0,
             calibrationInitialStock: 0,
-            currentTab: 'dashboard', 
-            charts: { history: null, yoy: null, pace: null, mom: null },
-            hiddenYears: new Set()
+            setupDone: false,
+            lastBackup: 0,
+            currentTab: 'dashboard',
+            charts: { history: null, pace: null, mom: null },
+            hiddenSeasons: new Set(),
+            dateTouched: false
         };
 
-        function getLocalISOTime() {
-            const now = new Date();
-            const tzOffset = now.getTimezoneOffset() * 60000;
-            return (new Date(now.getTime() - tzOffset)).toISOString().slice(0, 16);
-        }
+        // ---------- Petits outils ----------
+        const hasChart = () => typeof window.Chart !== 'undefined';
+        const fmt = (n, d = 0) => Number(n).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
+        const plural = (n, word) => `${fmt(n)} ${word}${Math.abs(n) >= 2 ? 's' : ''}`;
+        const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        const seasonOf = d => d.getMonth() >= SEASON_START_MONTH ? d.getFullYear() : d.getFullYear() - 1;
+        const seasonLabel = s => `${s}-${String(s + 1).slice(2)}`;
+        const seasonStart = s => new Date(s, SEASON_START_MONTH, 1);
 
+        function toLocalInputValue(d) {
+            const tz = d.getTimezoneOffset() * 60000;
+            return new Date(d.getTime() - tz).toISOString().slice(0, 16);
+        }
         function getTotalConsumedLogs() {
             return state.data.reduce((sum, d) => sum + d.logs, 0);
         }
+        function sortData() { state.data.sort((a, b) => a.ts - b.ts); }
 
-        const janLinesPlugin = {
-            id: 'janLines',
-            beforeDraw: chart => {
-                const { ctx, chartArea: { top, bottom }, scales: { x } } = chart;
-                ctx.save();
-                ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(91, 8, 8, 0.5)'; ctx.lineWidth = 1;
-                chart.data.labels.forEach((label, index) => {
-                    if (label && label.startsWith('Jan')) {
-                        const xPos = x.getPixelForValue(index);
-                        const yearText = label.split(' ')[1] || '';
-                        ctx.beginPath(); ctx.moveTo(xPos, top); ctx.lineTo(xPos, bottom); ctx.stroke();
-                        ctx.fillStyle = '#d09e8f'; ctx.font = 'bold 10px sans-serif';
-                        ctx.textAlign = 'center'; ctx.fillText(yearText, xPos, top + 12);
-                    }
-                });
-                ctx.restore();
-            }
-        };
+        // Lit "2025-01-05 18:30", "2025-01-05T18:30" ou "05/01/2025 18:30" comme une heure locale,
+        // sans dépendre de la façon dont chaque navigateur interprète les dates.
+        function parseDate(raw) {
+            const s = String(raw).trim();
+            let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/);
+            if (m) return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0));
+            m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);
+            if (m) return new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0));
+            return new Date(NaN);
+        }
 
+        // ---------- Fenêtre de dialogue ----------
         const CustomModal = {
-            show: function(title, message, type = 'alert', defaultValue = '') {
+            show: function (title, message, type = 'alert', defaultValue = '', okLabel = 'OK') {
                 return new Promise((resolve) => {
                     const modal = document.getElementById('custom-modal');
                     const box = document.getElementById('custom-modal-box');
@@ -509,13 +575,12 @@
 
                     document.getElementById('custom-modal-title').innerHTML = title;
                     document.getElementById('custom-modal-message').innerHTML = message;
-
+                    confirmBtn.textContent = okLabel;
                     inputEl.value = defaultValue;
-                    
+
                     if (type === 'prompt') {
                         inputEl.classList.remove('hidden');
                         cancelBtn.classList.remove('hidden');
-                        inputEl.type = 'text';
                         inputEl.inputMode = 'decimal';
                     } else if (type === 'confirm') {
                         inputEl.classList.add('hidden');
@@ -526,47 +591,56 @@
                     }
 
                     modal.classList.remove('hidden');
+                    box.scrollTop = 0;
                     setTimeout(() => {
                         box.classList.add('modal-animate-in');
-                        if(type === 'prompt') inputEl.focus();
+                        if (type === 'prompt') inputEl.focus();
                     }, 10);
 
                     const close = (value) => {
+                        confirmBtn.onclick = null;
+                        cancelBtn.onclick = null;
+                        inputEl.onkeydown = null;
                         box.classList.remove('modal-animate-in');
                         box.classList.add('scale-95', 'opacity-0');
                         setTimeout(() => {
                             modal.classList.add('hidden');
-                            box.classList.remove('scale-95', 'opacity-0'); 
-                            
-                            confirmBtn.onclick = null;
-                            cancelBtn.onclick = null;
-                            inputEl.onkeydown = null;
-                            
+                            box.classList.remove('scale-95', 'opacity-0');
                             resolve(value);
                         }, 200);
                     };
 
-                    confirmBtn.onclick = () => {
-                        if (type === 'prompt') close(inputEl.value);
-                        else close(true);
-                    };
+                    confirmBtn.onclick = () => close(type === 'prompt' ? inputEl.value : true);
                     cancelBtn.onclick = () => close(false);
-                    
-                    if (type === 'prompt') {
-                        inputEl.onkeydown = (e) => { if (e.key === 'Enter') confirmBtn.click(); };
-                    }
+                    if (type === 'prompt') inputEl.onkeydown = (e) => { if (e.key === 'Enter') confirmBtn.click(); };
                 });
             },
             alert: (title, message) => CustomModal.show(`🦉 ${title}`, message, 'alert'),
-            confirm: (title, message) => CustomModal.show(`⚠️ ${title}`, message, 'confirm'),
-            prompt: (title, message, def = '') => CustomModal.show(`✏️ ${title}`, message, 'prompt', def)
+            confirm: (title, message, okLabel = 'Oui') => CustomModal.show(`⚠️ ${title}`, message, 'confirm', '', okLabel),
+            prompt: (title, message, def = '') => CustomModal.show(`✏️ ${title}`, message, 'prompt', def, 'Valider')
         };
 
-        // --- Fake Logs Terminal Diane (Strict 1 ligne maximum) ---
+        // ---------- Petit message avec "Annuler" ----------
+        let toastTimer = null;
+        function showToast(text, onUndo) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-text').textContent = text;
+            const undo = document.getElementById('toast-undo');
+            undo.classList.toggle('hidden', !onUndo);
+            undo.onclick = () => { hideToast(); if (onUndo) onUndo(); };
+            t.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(hideToast, 6000);
+        }
+        function hideToast() {
+            document.getElementById('toast').classList.add('hidden');
+            clearTimeout(toastTimer);
+        }
+
+        // ---------- Faux terminal de Diane ----------
         function playDianeLogs() {
             const logEl = document.getElementById('diane-logs');
             if (!logEl) return;
-            
             const messages = [
                 "> INITIALIZING SECURE PROTOCOL...",
                 "> CONNECTING TO T.P. SHERIFF DEPT...",
@@ -574,682 +648,759 @@
                 "> DECRYPTING AUDIO LOGS...",
                 "> USER 'DIANE' LOGGED IN."
             ];
-            
-            let currentLines = [];
-            let delay = 0;
-            
+            let delay = 0, last = '';
             messages.forEach((msg) => {
-                delay += 800 + Math.random() * 600; 
-                setTimeout(() => {
-                    currentLines.push(msg);
-                    if (currentLines.length > 1) currentLines.shift(); // 1 ligne strictement
-                    logEl.innerHTML = currentLines.join("<br>") + "<span class='animate-pulse'>_</span>";
-                }, delay);
+                delay += 800 + Math.random() * 600;
+                setTimeout(() => { last = msg; logEl.innerHTML = msg + "<span class='animate-pulse'>_</span>"; }, delay);
             });
-            
-            setTimeout(() => {
-                logEl.innerHTML = currentLines.join("<br>");
-            }, delay + 2000);
+            setTimeout(() => { logEl.textContent = last; }, delay + 2000);
         }
 
+        // ---------- Chargement / enregistrement ----------
         let memoryStorage = null;
 
-        function init() {
-            playDianeLogs();
-
-            const randomQuote = CITATIONS[Math.floor(Math.random() * CITATIONS.length)];
-            const quoteEl = document.getElementById('random-quote');
-            if (quoteEl) quoteEl.textContent = randomQuote;
-
-            Chart.defaults.color = '#d09e8f'; 
-            Chart.defaults.borderColor = 'rgba(91, 8, 8, 0.5)'; 
-
-            document.getElementById('add-date').value = getLocalISOTime();
-
+        function load() {
             let saved = null;
+            try { saved = localStorage.getItem(STORAGE_KEY); }
+            catch (e) { saved = memoryStorage ? JSON.stringify(memoryStorage) : null; }
+            if (!saved) return;
             try {
-                saved = localStorage.getItem(STORAGE_KEY);
-            } catch(e) {
-                console.warn("Aperçu sécurisé : localStorage bloqué.");
-                saved = memoryStorage ? JSON.stringify(memoryStorage) : null;
-            }
-
-            if (saved) {
-                try {
-                    const p = JSON.parse(saved);
-                    state.data = (p.data || []).map(d => ({ date: new Date(d.ts), ts: d.ts, logs: d.logs }));
-                    state.stockLogs = p.stockLogs || 0;
-                    state.logsPerStere = p.logsPerStere || 150;
-                    
-                    state.calibrationSteres = p.calibrationSteres || 0;
-                    state.calibrationInitialStock = p.calibrationInitialStock || 0;
-
-                    if (p.calibrationStartTotalConsumed !== undefined) {
-                        state.calibrationStartTotalConsumed = p.calibrationStartTotalConsumed;
-                    } else if (p.calibrationStartTs) {
-                        state.calibrationStartTotalConsumed = state.data
-                            .filter(d => d.ts < p.calibrationStartTs)
-                            .reduce((sum, d) => sum + d.logs, 0);
-                    } else {
-                        state.calibrationStartTotalConsumed = 0;
-                    }
-                } catch (e) {}
-            }
-            updateUI();
+                const p = JSON.parse(saved);
+                state.data = (p.data || [])
+                    .filter(d => Number.isFinite(d.ts) && d.logs > 0)
+                    .map(d => ({ id: d.id || newId(), ts: d.ts, date: new Date(d.ts), logs: d.logs }));
+                sortData();
+                state.stockLogs = Number(p.stockLogs) || 0;
+                state.logsPerStere = p.logsPerStere || 150;
+                state.ratioLearned = !!p.ratioLearned;
+                state.calibrationSteres = p.calibrationSteres || 0;
+                state.calibrationInitialStock = p.calibrationInitialStock || 0;
+                state.lastBackup = p.lastBackup || 0;
+                if (p.calibrationStartTotalConsumed !== undefined) {
+                    state.calibrationStartTotalConsumed = p.calibrationStartTotalConsumed;
+                } else if (p.calibrationStartTs) {
+                    state.calibrationStartTotalConsumed = state.data.filter(d => d.ts < p.calibrationStartTs).reduce((s, d) => s + d.logs, 0);
+                }
+                // Une utilisatrice qui avait déjà des données n'a pas besoin de l'écran de bienvenue.
+                state.setupDone = p.setupDone !== undefined ? !!p.setupDone : (state.data.length > 0 || state.stockLogs !== 0);
+            } catch (e) { console.warn('Données illisibles', e); }
         }
 
-        function save() { 
-            const payload = { 
-                data: state.data.map(d=>({ts:d.ts, logs:d.logs})), 
+        function save() {
+            const payload = {
+                data: state.data.map(d => ({ id: d.id, ts: d.ts, logs: d.logs })),
                 stockLogs: state.stockLogs,
                 logsPerStere: state.logsPerStere,
+                ratioLearned: state.ratioLearned,
                 calibrationStartTotalConsumed: state.calibrationStartTotalConsumed,
                 calibrationSteres: state.calibrationSteres,
-                calibrationInitialStock: state.calibrationInitialStock
+                calibrationInitialStock: state.calibrationInitialStock,
+                setupDone: state.setupDone,
+                lastBackup: state.lastBackup
             };
-            
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); 
-            } catch(e) {
-                memoryStorage = payload;
-            }
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); }
+            catch (e) { memoryStorage = payload; }
         }
 
+        // ---------- Saisie d'une flambée ----------
+        function refreshAddButton() {
+            const n = parseInt(document.getElementById('add-buches').value) || 0;
+            document.getElementById('add-btn').textContent = n > 0 ? `🔥 Ajouter ${plural(n, 'bûche')} au feu` : '🔥 Ajouter au feu';
+        }
         function adjustCounter(val) {
             const el = document.getElementById('add-buches');
-            let current = parseInt(el.value) || 0;
-            current += val;
-            if (current < 1) current = 1;
-            el.value = current;
+            el.value = Math.max(1, (parseInt(el.value) || 0) + val);
+            refreshAddButton();
         }
         function setCounter(val) {
             document.getElementById('add-buches').value = val;
+            refreshAddButton();
+        }
+        // Tant qu'on n'a pas touché à la date, elle suit l'heure actuelle (même si l'app est restée ouverte).
+        function refreshDateField() {
+            if (state.dateTouched) return;
+            document.getElementById('add-date').value = toLocalInputValue(new Date());
+            document.getElementById('date-hint').textContent = '(maintenant)';
+        }
+        function resetDateField() {
+            state.dateTouched = false;
+            refreshDateField();
         }
 
-        window.adjustStockManually = async function() {
-            const message = `Estimez à vue d'œil le nombre de bûches restantes.\n\n<span class="text-[10px] text-tp-c10">(Une erreur n'est pas grave, l'algorithme lissera cette approximation par la suite. Rappel : 1 stère ≈ ${state.logsPerStere} bûches)</span>`;
-            const input = await CustomModal.prompt("Ajustement manuel", message, state.stockLogs);
-            
-            if (input !== false && input !== null && input !== "") {
-                const parsed = parseInt(input);
-                if (!isNaN(parsed) && parsed >= 0) {
-                    state.stockLogs = parsed;
-                    state.calibrationSteres = 0; 
-                    state.calibrationStartTotalConsumed = 0;
-                    state.calibrationInitialStock = 0;
-                    save(); updateUI();
-                } else {
-                    await CustomModal.alert("Erreur", "Valeur invalide.");
-                }
+        function addNewEntry() {
+            const buches = parseInt(document.getElementById('add-buches').value);
+            if (isNaN(buches) || buches <= 0) { CustomModal.alert("Oups", "Indique au moins 1 bûche."); return; }
+            let d = new Date();
+            if (state.dateTouched) {
+                d = parseDate(document.getElementById('add-date').value);
+                if (isNaN(d.getTime())) { CustomModal.alert("Oups", "La date n'est pas valide."); return; }
             }
-        };
+            const entry = { id: newId(), date: d, ts: d.getTime(), logs: buches };
+            state.data.push(entry);
+            sortData();
+            state.stockLogs -= buches;
+            state.setupDone = true;
+            save(); updateUI();
 
-        window.declareDelivery = async function() {
-            const input = await CustomModal.prompt("Nouvelle Livraison", "Volume livré (en stères ou m³) ?\nExemple : 3 ou 4.5", "");
-            if (input === false || input === null || input === "") return;
-            
-            const steres = parseFloat(input.replace(',', '.'));
-            if (!isNaN(steres) && steres > 0) {
-                const logsAdded = Math.round(steres * state.logsPerStere);
-                
-                if (state.calibrationSteres === 0) {
-                    state.calibrationStartTotalConsumed = getTotalConsumedLogs(); 
-                    state.calibrationInitialStock = state.stockLogs;
-                }
-                
-                state.calibrationSteres += steres; 
-                state.stockLogs += logsAdded;
-                
-                document.getElementById('add-date').value = getLocalISOTime();
+            document.getElementById('add-buches').value = "1";
+            refreshAddButton();
+            resetDateField();
+            showToast(`🔥 ${plural(buches, 'bûche')} ajoutée${buches >= 2 ? 's' : ''}`, () => removeEntry(entry.id));
+        }
 
-                save(); updateUI();
-                await CustomModal.alert("Livraison validée", `Basé sur l'estimation de la bûche (<b class="text-tp-c10">${state.logsPerStere}</b> bûches/stère), cela représente environ <b class="text-white">${logsAdded} bûches</b> ajoutées au stock.`);
-            } else {
-                await CustomModal.alert("Erreur", "Volume invalide.");
-            }
-        };
+        function removeEntry(id) {
+            const item = state.data.find(d => d.id === id);
+            if (!item) return;
+            state.data = state.data.filter(d => d.id !== id);
+            state.stockLogs += item.logs;
+            save(); updateUI();
+        }
 
-        window.calibrateStock = async function() {
+        async function deleteEntry(id) {
+            const item = state.data.find(d => d.id === id);
+            if (!item) return;
+            const when = item.date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            const ok = await CustomModal.confirm("Effacer ce feu ?", `${plural(item.logs, 'bûche')} le ${when}.\nElles retourneront dans ton stock.`, 'Effacer');
+            if (ok) removeEntry(id);
+        }
+
+        // ---------- Stock, livraisons, apprentissage ----------
+        function skipWelcome() {
+            state.setupDone = true; save(); updateUI();
+        }
+
+        async function adjustStockManually() {
+            const learning = state.calibrationSteres > 0;
+            const message = `Combien de bûches te reste-t-il, à peu près ?\n\n<span class="text-[11px] text-tp-c10">Pas besoin d'être exacte. Repère : 1 stère ≈ ${state.logsPerStere} bûches.${learning ? `\nAttention : corriger le stock arrête l'apprentissage en cours sur ta dernière livraison.` : ''}</span>`;
+            const input = await CustomModal.prompt("Corriger le stock", message, state.stockLogs > 0 ? String(state.stockLogs) : '');
+            if (input === false || input === null || String(input).trim() === "") return;
+            const parsed = parseInt(input);
+            if (isNaN(parsed) || parsed < 0) { await CustomModal.alert("Oups", "Indique un nombre de bûches (0 ou plus)."); return; }
+            state.stockLogs = parsed;
+            state.calibrationSteres = 0;
+            state.calibrationStartTotalConsumed = 0;
+            state.calibrationInitialStock = 0;
+            state.setupDone = true;
+            save(); updateUI();
+        }
+
+        async function declareDelivery() {
+            const input = await CustomModal.prompt("Bois reçu", "Combien de stères ?\n<span class=\"text-[11px] text-tp-c10\">Exemple : 3 ou 4,5</span>", "");
+            if (input === false || input === null || String(input).trim() === "") return;
+            const steres = parseFloat(String(input).replace(',', '.'));
+            if (isNaN(steres) || steres <= 0) { await CustomModal.alert("Oups", "Indique un nombre de stères, par exemple 3 ou 4,5."); return; }
+
+            const logsAdded = Math.round(steres * state.logsPerStere);
             if (state.calibrationSteres === 0) {
-                await CustomModal.alert("Information", `Votre stock est désormais à zéro.\n\n<span class="text-tp-c10 text-[10px]">L'estimation s'affinera automatiquement lorsque vous terminerez votre prochaine livraison complète.</span>`);
-                state.stockLogs = 0; save(); updateUI(); return;
+                state.calibrationStartTotalConsumed = getTotalConsumedLogs();
+                // Un stock négatif veut dire que le tas était en fait vide.
+                state.calibrationInitialStock = Math.max(0, state.stockLogs);
+                if (state.stockLogs < 0) state.stockLogs = 0;
+            }
+            state.calibrationSteres += steres;
+            state.stockLogs += logsAdded;
+            state.setupDone = true;
+            save(); updateUI();
+
+            await CustomModal.alert("Bois ajouté",
+                `${fmt(steres, steres % 1 ? 1 : 0)} stère${steres >= 2 ? 's' : ''} ≈ <b class="text-white">${logsAdded} bûches</b> ajoutées au stock.\n\n<span class="text-[11px] text-tp-c10">Le jour où le tas sera vide, appuie sur « 🪫 Mon tas est vide » : l'app comptera les bûches vraiment brûlées et saura combien il y en a dans un stère de ton bois.</span>`);
+        }
+
+        async function calibrateStock() {
+            if (state.calibrationSteres === 0) {
+                const ok = await CustomModal.confirm("Ton tas est vide ?",
+                    `Le stock va être remis à zéro.\n\n<span class="text-[11px] text-tp-c10">Pour que l'app apprenne combien de bûches contient un stère, déclare ta prochaine livraison avec « 📦 J'ai reçu du bois », puis reviens ici quand ce bois sera fini.</span>`, 'Mettre à zéro');
+                if (!ok) return;
+                state.stockLogs = 0; state.setupDone = true; save(); updateUI();
+                return;
             }
 
             const consumedLogs = getTotalConsumedLogs() - state.calibrationStartTotalConsumed;
             const logsFromDelivery = consumedLogs - state.calibrationInitialStock;
+            const steres = state.calibrationSteres;
+            const steresTxt = `${fmt(steres, steres % 1 ? 1 : 0)} stère${steres >= 2 ? 's' : ''}`;
 
-            const msg = `L'algorithme va analyser vos flambées pour révéler le rendement exact de votre bois.\n\n• Stock avant livraison : <b class="text-tp-c10">${state.calibrationInitialStock} bûches</b>\n• Volume livré : <b class="text-tp-c10">${state.calibrationSteres} stères</b>\n• Bûches brûlées au total : <b class="text-tp-c10">${consumedLogs}</b>\n\nÊtes-vous sûr que votre stock est totalement vide ?`;
-            const confirmed = await CustomModal.confirm("Stock épuisé ?", msg);
-            
-            if (confirmed) {
-                if (logsFromDelivery <= 0) {
-                    await CustomModal.alert("Erreur", "La bûche est perplexe. Vous n'avez pas encore consommé assez de bois pour dépasser votre stock initial estimé.");
-                    return;
-                }
-                
-                const newRatio = Math.round(logsFromDelivery / state.calibrationSteres);
-                const successMsg = `Vous avez consumé <b class="text-white">${logsFromDelivery} bûches</b> provenant de vos <b class="text-white">${state.calibrationSteres} stères</b> livrés.\n\nLe nouveau secret de la bûche est révélé : <br><span class="text-2xl font-black text-tp-c10 mt-2 block">${newRatio} bûches/stère</span>`;
-                
-                await CustomModal.alert("La bûche a parlé ! ✨", successMsg);
-                
-                state.logsPerStere = newRatio;
-                state.stockLogs = 0; 
-                state.calibrationSteres = 0; 
-                state.calibrationStartTotalConsumed = 0;
-                state.calibrationInitialStock = 0;
-                save(); updateUI();
-            }
-        };
+            const ok = await CustomModal.confirm("Ton tas est vide ?",
+                `Depuis ta livraison de <b class="text-tp-c10">${steresTxt}</b>, tu as brûlé <b class="text-tp-c10">${consumedLogs} bûches</b>${state.calibrationInitialStock > 0 ? ` (dont environ ${state.calibrationInitialStock} qui restaient d'avant)` : ''}.\n\nS'il ne reste vraiment plus rien, l'app va en déduire combien de bûches contient un stère.`, 'Oui, tout est brûlé');
+            if (!ok) return;
 
-        function addNewEntry() {
-            const dStr = document.getElementById('add-date').value;
-            const buches = parseInt(document.getElementById('add-buches').value);
-            
-            if (!dStr || isNaN(buches) || buches <= 0) { CustomModal.alert("Erreur", "Saisie invalide !"); return; }
-            const d = new Date(dStr);
-            
-            state.data.push({ date: d, ts: d.getTime(), logs: buches });
-            state.data.sort((a,b) => a.ts - b.ts);
-            
-            // Suppression de la contrainte Math.max(0) pour autoriser le stock négatif
-            state.stockLogs -= buches;
-
-            save(); updateUI();
-            document.getElementById('add-buches').value = "1";
-            document.getElementById('add-date').value = getLocalISOTime();
-        }
-
-        window.deleteEntry = async function(ts) {
-            const confirmed = await CustomModal.confirm("Effacer de la mémoire", "Voulez-vous vraiment oublier ce feu ?");
-            if (confirmed) {
-                const deletedItem = state.data.find(d => d.ts === ts);
-                if (deletedItem) {
-                    state.stockLogs += deletedItem.logs;
-                }
-                state.data = state.data.filter(d => d.ts !== ts);
-                save(); updateUI();
-            }
-        }
-
-        function updateUI() {
-            const tb = document.getElementById('tbody-mobile');
-            
-            document.getElementById('stock-buches-display').textContent = state.stockLogs;
-            document.getElementById('ratio-display').textContent = state.logsPerStere;
-
-            if (state.data.length === 0) {
-                document.getElementById('last-date-mobile').textContent = "Aucun feu enregistré";
-                document.getElementById('kpi-30d').textContent = "0";
-                document.getElementById('kpi-avg').textContent = "0.0";
-                document.getElementById('kpi-autonomie').textContent = "0";
-                document.getElementById('entry-count').textContent = "0";
-                tb.innerHTML = '<tr><td colspan="3" class="p-8 text-center text-tp-c5"><div class="text-3xl mb-2 opacity-70">🪵</div>Le journal est vide. La bûche attend votre premier feu.</td></tr>';
-                if (state.currentTab === 'analytics') updateAnalytics();
+            if (logsFromDelivery <= 0) {
+                await CustomModal.alert("La bûche est perplexe", "Il n'y a pas encore assez de flambées notées depuis la livraison pour faire le calcul. Le stock n'a pas été modifié.");
                 return;
             }
-
-            const last = state.data[state.data.length - 1];
-            document.getElementById('last-date-mobile').textContent = "Dernier feu : " + last.date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
-            
-            const vol30 = state.data.reduce((acc, d) => d.ts > (last.ts - 30*86400000) ? acc + d.logs : acc, 0);
-            
-            const firstEverDate = state.data[0].date;
-            const actualDaysActive = Math.ceil((last.date - firstEverDate) / 86400000);
-            const divisor = Math.min(30, Math.max(1, actualDaysActive));
-            const avg = vol30 / divisor;
-            
-            document.getElementById('kpi-30d').textContent = vol30;
-            document.getElementById('kpi-avg').textContent = avg.toFixed(1);
-            
-            let autonomiePrevue = 0;
-            let dateEpuisement = new Date();
-            
-            if (state.stockLogs > 0 && state.data.length > 0) {
-                const monthLogs = Array(12).fill(0);
-                const monthActiveYears = Array(12).fill(0);
-                const minYear = state.data[0].date.getFullYear();
-                const maxYear = state.data[state.data.length - 1].date.getFullYear();
-                const minMonth = state.data[0].date.getMonth();
-                const maxMonth = state.data[state.data.length - 1].date.getMonth();
-
-                for (let y = minYear; y <= maxYear; y++) {
-                    for (let m = 0; m < 12; m++) {
-                        if (y === minYear && m < minMonth) continue;
-                        if (y === maxYear && m > maxMonth) continue;
-                        monthActiveYears[m]++;
-                    }
-                }
-
-                state.data.forEach(d => { monthLogs[d.date.getMonth()] += d.logs; });
-
-                const dailyBurnRateByMonth = Array(12).fill(0);
-                for (let m = 0; m < 12; m++) {
-                    if (monthActiveYears[m] > 0) {
-                        const currentYear = new Date().getFullYear();
-                        const daysInM = new Date(currentYear, m + 1, 0).getDate();
-                        dailyBurnRateByMonth[m] = (monthLogs[m] / monthActiveYears[m]) / daysInM;
-                    }
-                    if (dailyBurnRateByMonth[m] === 0) dailyBurnRateByMonth[m] = 0.5; 
-                }
-
-                let severityRatio = 1.0;
-                const currentMonth = last.date.getMonth();
-                
-                if (dailyBurnRateByMonth[currentMonth] > 0) {
-                    if (avg > 0) { severityRatio = avg / dailyBurnRateByMonth[currentMonth]; } 
-                    else { severityRatio = 0.2; }
-                    if (severityRatio < 0.2) severityRatio = 0.2;
-                    if (severityRatio > 2.0) severityRatio = 2.0;
-                }
-
-                let currentStockSim = state.stockLogs;
-                let simDate = new Date(); 
-                if (last.date > simDate) simDate = new Date(last.date); 
-
-                while (currentStockSim > 0 && autonomiePrevue < 365) { 
-                    const m = simDate.getMonth();
-                    const adjustedRate = dailyBurnRateByMonth[m] * severityRatio;
-                    currentStockSim -= adjustedRate;
-                    if (currentStockSim >= 0) autonomiePrevue++;
-                    simDate.setDate(simDate.getDate() + 1); 
-                }
-                
-                if (last.date > dateEpuisement) dateEpuisement = new Date(last.date);
-                dateEpuisement.setDate(dateEpuisement.getDate() + autonomiePrevue);
+            const newRatio = Math.round(logsFromDelivery / steres);
+            if (newRatio < 30 || newRatio > 500) {
+                const still = await CustomModal.confirm("Résultat étonnant",
+                    `Le calcul donne <b class="text-white">${newRatio} bûches par stère</b>, ce qui paraît inhabituel. Peut-être des flambées oubliées ou notées en trop ?\n\nL'appliquer quand même ?`, 'Appliquer');
+                if (!still) return;
             }
+            state.logsPerStere = newRatio;
+            state.ratioLearned = true;
+            state.stockLogs = 0;
+            state.calibrationSteres = 0;
+            state.calibrationStartTotalConsumed = 0;
+            state.calibrationInitialStock = 0;
+            save(); updateUI();
+            await CustomModal.alert("La bûche a parlé ✨",
+                `Tu as brûlé <b class="text-white">${logsFromDelivery} bûches</b> pour ${steresTxt}.\n\nDans ton bois, <span class="text-2xl font-black text-tp-c10 mt-2 block">1 stère ≈ ${newRatio} bûches</span>\nLes prochaines livraisons seront comptées avec ce chiffre. Le stock est maintenant à zéro.`);
+        }
 
-            const textElement = document.getElementById('kpi-autonomie-texte');
-            textElement.className = "text-xs font-bold mt-1 text-tp-c8";
+        async function editRatio() {
+            const input = await CustomModal.prompt("Bûches dans un stère",
+                `Combien de bûches compte un stère de ton bois ?\n\n<span class="text-[11px] text-tp-c10">Ce chiffre sert à convertir tes livraisons. Le plus simple est de laisser l'app le calculer avec « 🪫 Mon tas est vide ».</span>`, String(state.logsPerStere));
+            if (input === false || input === null || String(input).trim() === "") return;
+            const v = parseInt(input);
+            if (isNaN(v) || v < 10 || v > 1000) { await CustomModal.alert("Oups", "Indique un nombre entre 10 et 1000."); return; }
+            state.logsPerStere = v; state.ratioLearned = false; save(); updateUI();
+        }
 
-            if (state.stockLogs <= 0) {
-                textElement.textContent = `Stock vide`;
-                textElement.classList.replace('text-tp-c8', 'text-tp-c7');
-            } else if (autonomiePrevue <= 14) {
-                const dateExacte = dateEpuisement.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
-                textElement.textContent = `Jusqu'au ${dateExacte}`;
-            } else if (autonomiePrevue < 365) {
-                const moisEpuisement = dateEpuisement.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
-                textElement.textContent = `Jusqu'en ${moisEpuisement}`;
+        // ---------- Calculs ----------
+        // Bûches par jour, mois par mois, d'après tout l'historique.
+        // Chaque mois est divisé par le nombre de jours réellement observés (le mois en cours compte au prorata).
+        function monthlyProfile(today) {
+            const logs = Array(12).fill(0), days = Array(12).fill(0);
+            if (state.data.length === 0) return { rate: Array(12).fill(null), days };
+            const end = startOfDay(today);
+            for (let d = startOfDay(state.data[0].date); d <= end; d.setDate(d.getDate() + 1)) days[d.getMonth()]++;
+            state.data.forEach(e => { logs[e.date.getMonth()] += e.logs; });
+            return { rate: logs.map((l, m) => days[m] >= 20 ? l / days[m] : null), days };
+        }
+
+        function computeStats(now) {
+            const today = startOfDay(now);
+            const first = state.data.length ? startOfDay(state.data[0].date) : today;
+            const daysKnown = Math.round((today - first) / DAY) + 1; // jours depuis le premier feu, aujourd'hui compris
+
+            const since = now.getTime() - 30 * DAY;
+            const vol30 = state.data.reduce((a, d) => (d.ts > since && d.ts <= now.getTime()) ? a + d.logs : a, 0);
+            const avg30 = vol30 / Math.max(1, Math.min(30, daysKnown));
+
+            // Rythme récent : 3 dernières semaines (ou moins si l'historique est court)
+            const recentDays = Math.max(1, Math.min(21, daysKnown));
+            const recentSince = now.getTime() - recentDays * DAY;
+            const recentLogs = state.data.reduce((a, d) => (d.ts > recentSince && d.ts <= now.getTime()) ? a + d.logs : a, 0);
+            const recentRate = recentLogs / recentDays;
+
+            const profile = monthlyProfile(now);
+
+            // Écart entre ce qu'on brûle en ce moment et ce que l'historique prévoyait pour les mêmes jours
+            let factor = null;
+            let expected = 0, covered = true;
+            for (let i = 0; i < recentDays; i++) {
+                const day = new Date(today); day.setDate(day.getDate() - i);
+                const r = profile.rate[day.getMonth()];
+                if (r === null) { covered = false; break; }
+                expected += r;
+            }
+            if (covered && expected > 0 && daysKnown >= 14) factor = Math.min(2, Math.max(0.5, recentLogs / expected));
+            const useProfile = factor !== null;
+
+            return { daysKnown, vol30, avg30, recentRate, recentDays, profile, factor, useProfile };
+        }
+
+        function forecast(stats, now) {
+            if (state.stockLogs <= 0) return { status: 'empty' };
+            if (state.data.length === 0 || stats.daysKnown < 3) return { status: 'learning' };
+            if (!stats.useProfile && stats.recentRate === 0) return { status: 'idle' };
+            let stock = state.stockLogs, days = 0;
+            const sim = startOfDay(now);
+            while (days < 365) {
+                const m = sim.getMonth();
+                let rate;
+                if (stats.useProfile && stats.profile.rate[m] !== null) {
+                    // L'écart récent s'estompe au fil des semaines
+                    const f = 1 + (stats.factor - 1) * Math.exp(-days / 30);
+                    rate = stats.profile.rate[m] * f;
+                } else {
+                    rate = stats.recentRate;
+                }
+                if (rate > 0) stock -= rate;
+                if (stock < 0) break;
+                days++;
+                sim.setDate(sim.getDate() + 1);
+            }
+            if (days >= 365) return { status: 'long', days };
+            const end = startOfDay(now); end.setDate(end.getDate() + days);
+            return { status: 'ok', days, end };
+        }
+
+        // ---------- Affichage ----------
+        function updateUI() {
+            const now = new Date();
+            const stats = computeStats(now);
+
+            document.getElementById('welcome-card').classList.toggle('hidden', state.setupDone);
+
+            // Stock
+            document.getElementById('stock-buches-display').textContent = fmt(state.stockLogs);
+            const st = Math.max(0, state.stockLogs) / state.logsPerStere;
+            document.getElementById('stock-steres-display').textContent = `≈ ${fmt(st, st < 10 ? 1 : 0)} stère${st >= 2 ? 's' : ''}`;
+            document.getElementById('ratio-display').textContent = state.logsPerStere;
+            document.getElementById('ratio-origin').textContent = state.ratioLearned ? 'Calculé à partir de ton bois' : 'Valeur de départ, à affiner';
+
+            const calib = document.getElementById('calib-status');
+            if (state.calibrationSteres > 0) {
+                const s = state.calibrationSteres;
+                calib.textContent = `Apprentissage en cours sur ta livraison de ${fmt(s, s % 1 ? 1 : 0)} stère${s >= 2 ? 's' : ''}. Appuie sur « Mon tas est vide » quand il n'en restera plus.`;
             } else {
-                textElement.textContent = `Couvre l'éternité (L'été)`;
+                calib.textContent = `Repère utilisé : 1 stère ≈ ${state.logsPerStere} bûches${state.ratioLearned ? ' (calculé avec ton bois)' : ' (valeur de départ)'}.`;
             }
 
-            document.getElementById('kpi-autonomie').textContent = autonomiePrevue >= 365 ? "> 365" : autonomiePrevue;
+            // Prévision
+            const fc = forecast(stats, now);
+            const big = document.getElementById('kpi-autonomie');
+            const txt = document.getElementById('kpi-autonomie-texte');
+            const basis = document.getElementById('kpi-basis');
+            txt.className = "text-xs font-bold mt-1 text-tp-c8";
+            basis.textContent = '';
+            if (fc.status === 'empty') {
+                big.textContent = state.setupDone ? '0 jour' : '–';
+                txt.textContent = state.setupDone ? 'Stock vide' : 'Indique ton bois pour commencer';
+                txt.classList.replace('text-tp-c8', 'text-tp-c7');
+            } else if (fc.status === 'idle') {
+                big.textContent = '–';
+                txt.textContent = 'Pas de feu ces dernières semaines';
+                basis.textContent = "L'estimation reprendra avec tes prochaines flambées.";
+            } else if (fc.status === 'learning') {
+                big.textContent = '…';
+                txt.textContent = 'Encore quelques flambées';
+                basis.textContent = "Note tes feux pendant quelques jours : l'app estimera alors combien de temps ton bois va durer.";
+            } else if (fc.status === 'long') {
+                big.textContent = '+ d\'un an';
+                txt.textContent = 'Largement de quoi voir venir';
+            } else {
+                big.textContent = plural(fc.days, 'jour');
+                txt.textContent = fc.days <= 31
+                    ? `Jusqu'au ${fc.end.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}`
+                    : `Jusqu'à ${fc.end.getDate() <= 10 ? 'début' : fc.end.getDate() >= 21 ? 'fin' : 'mi-'}${fc.end.getDate() > 10 && fc.end.getDate() < 21 ? '' : ' '}${MONTHS_FULL[fc.end.getMonth()]} ${fc.end.getFullYear()}`;
+                if (fc.days <= 14) txt.classList.replace('text-tp-c8', 'text-tp-c7');
+            }
+            if (fc.status === 'ok' || fc.status === 'long') {
+                basis.textContent = stats.useProfile
+                    ? `Estimation d'après tes hivers précédents, ajustée sur tes ${stats.recentDays} derniers jours.`
+                    : `Estimation au rythme de tes ${stats.recentDays} derniers jours (${fmt(stats.recentRate, 1)} bûches par jour).`;
+            }
+
+            // Chiffres
+            document.getElementById('kpi-30d').textContent = fmt(stats.vol30);
+            document.getElementById('kpi-avg').textContent = fmt(stats.avg30, 1);
             document.getElementById('entry-count').textContent = state.data.length;
 
-            tb.innerHTML = '';
-            [...state.data].reverse().slice(0, 100).forEach(d => {
-                tb.insertAdjacentHTML('beforeend', `
-                    <tr class="border-b border-tp-c3 last:border-0 hover:bg-tp-c3/50 transition-colors">
-                        <td class="p-3 text-sm font-bold capitalize text-tp-c8">${d.date.toLocaleDateString('fr-FR', {weekday:'short', day:'2-digit', month:'short'})}<br><span class="text-tp-c9 font-medium text-[10px]">${d.date.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'})}</span></td>
-                        <td class="p-3 text-right font-black text-tp-c8 text-xl">${d.logs > 0 ? '+' : ''}${d.logs}</td>
-                        <td class="p-3 w-10 text-center align-middle">
-                            <button onclick="deleteEntry(${d.ts})" class="text-tp-c6 hover:text-tp-c7 font-bold text-2xl active:scale-90 transition-transform">×</button>
-                        </td>
-                    </tr>
-                `);
-            });
+            // En-tête
+            const head = document.getElementById('last-date-mobile');
+            if (state.data.length) {
+                const last = state.data[state.data.length - 1];
+                head.textContent = "Dernier feu : " + last.date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+            } else head.textContent = "Aucun feu enregistré";
 
+            // Rappel de sauvegarde
+            const banner = document.getElementById('backup-banner');
+            const daysSinceBackup = state.lastBackup ? Math.floor((now - state.lastBackup) / DAY) : null;
+            const needBackup = state.data.length >= 5 && (daysSinceBackup === null || daysSinceBackup >= 30);
+            banner.classList.toggle('hidden', !needBackup);
+            if (needBackup) {
+                document.getElementById('backup-banner-text').textContent = daysSinceBackup === null
+                    ? "Tes données ne sont que sur ce téléphone. Pense à les sauvegarder."
+                    : `Dernière sauvegarde il y a ${daysSinceBackup} jours.`;
+            }
+            document.getElementById('last-backup-text').textContent = state.lastBackup
+                ? `Dernière sauvegarde : ${new Date(state.lastBackup).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}.`
+                : 'Jamais sauvegardé.';
+
+            renderJournal();
             if (state.currentTab === 'analytics') updateAnalytics();
         }
 
-        function updateAnalytics() {
-            const gY = document.getElementById('year-grid-mobile');
+        function renderJournal() {
+            const tb = document.getElementById('tbody-mobile');
             if (state.data.length === 0) {
-                gY.innerHTML = '<p class="text-sm text-tp-c5 col-span-2 text-center py-4 opacity-80">Aucune donnée</p>';
+                tb.innerHTML = '<tr><td colspan="3" class="p-8 text-center text-tp-c5"><div class="text-3xl mb-2 opacity-70">🪵</div>Le journal est vide. La bûche attend ton premier feu.</td></tr>';
                 return;
             }
-
-            const ym = {}; const minD = state.data[0].date; const maxD = state.data[state.data.length - 1].date;
-            state.data.forEach(d => { const y = d.date.getFullYear(); ym[y] = (ym[y]||0) + d.logs; });
-            
-            gY.innerHTML = '';
-            Object.keys(ym).sort((a,b) => b-a).forEach(y => {
-                gY.insertAdjacentHTML('beforeend', `
-                    <div class="bg-tp-c1/60 p-3 rounded-xl border border-tp-c4 flex flex-col justify-center items-center">
-                        <span class="text-[10px] font-bold text-tp-c9 block uppercase tracking-widest mb-1">${y}</span>
-                        <span class="font-black text-tp-c8 text-xl">${ym[y]} <small class="text-[10px] font-normal text-tp-c10/70">bûches</small></span>
-                    </div>
-                `);
-            });
-
-            const compareSelect = document.getElementById('pace-compare-select');
-            const currentSelection = compareSelect.value;
-            compareSelect.innerHTML = '<option value="none">Comparer avec...</option>';
-            const availableYears = Object.keys(ym).sort((a,b) => b-a);
-            const curY = maxD.getFullYear().toString();
-            
-            availableYears.forEach(y => {
-                if (y !== curY) { 
-                    compareSelect.insertAdjacentHTML('beforeend', `<option value="${y}">Année ${y}</option>`);
+            const rows = [];
+            let lastMonth = '';
+            [...state.data].reverse().forEach(d => {
+                const mk = `${d.date.getFullYear()}-${d.date.getMonth()}`;
+                if (mk !== lastMonth) {
+                    lastMonth = mk;
+                    const total = state.data.filter(e => e.date.getFullYear() === d.date.getFullYear() && e.date.getMonth() === d.date.getMonth()).reduce((s, e) => s + e.logs, 0);
+                    rows.push(`<tr class="bg-tp-c1/70"><td colspan="3" class="px-3 py-1.5 text-[10px] font-black uppercase tracking-widest text-tp-gold/80">${MONTHS_FULL[d.date.getMonth()]} ${d.date.getFullYear()} <span class="text-tp-c9 font-bold normal-case tracking-normal">· ${plural(total, 'bûche')}</span></td></tr>`);
                 }
+                rows.push(`
+                    <tr class="hover:bg-tp-c3/50 transition-colors">
+                        <td class="p-3 text-sm font-bold capitalize text-tp-c8">${d.date.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })}<br><span class="text-tp-c9 font-medium text-[10px]">${d.date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</span></td>
+                        <td class="p-3 text-right font-black text-tp-c8 text-xl whitespace-nowrap">🔥 ${d.logs}</td>
+                        <td class="p-3 w-10 text-center align-middle">
+                            <button onclick="deleteEntry('${d.id}')" aria-label="Effacer ce feu" class="text-tp-c6 hover:text-tp-c7 font-bold text-2xl active:scale-90 transition-transform">×</button>
+                        </td>
+                    </tr>`);
             });
-            if (availableYears.includes(currentSelection) && currentSelection !== curY) {
-                compareSelect.value = currentSelection;
-            }
+            tb.innerHTML = rows.join('');
+        }
 
-            let maxYS = 0, maxY = "----", minYS = Infinity, minY = "----";
-            const firstY = minD.getFullYear().toString();
-            const isFirstP = minD.getMonth() > 0;
+        // ---------- Visions ----------
+        function seasonTotals() {
+            const bySeason = {};
+            state.data.forEach(d => {
+                const s = seasonOf(d.date);
+                if (!bySeason[s]) bySeason[s] = Array(12).fill(0);
+                bySeason[s][(d.date.getMonth() - SEASON_START_MONTH + 12) % 12] += d.logs;
+            });
+            return bySeason;
+        }
 
-            for (const [y, s] of Object.entries(ym)) {
-                if (s > maxYS) { maxYS = s; maxY = y; }
-                let elig = true;
-                if (y === curY || (y === firstY && isFirstP) || s === 0) elig = false;
-                if (elig && s < minYS) { minYS = s; minY = y; }
-            }
-            document.getElementById('ext-max-year').textContent = maxY;
-            document.getElementById('ext-max-year-val').textContent = `${maxYS} bûches`;
-            document.getElementById('ext-min-year').textContent = minYS === Infinity ? "N/A" : minY;
-            document.getElementById('ext-min-year-val').textContent = minYS === Infinity ? "Insuffisant" : `${minYS} bûches`;
+        function updateAnalytics() {
+            const empty = state.data.length === 0;
+            document.getElementById('analytics-empty').classList.toggle('hidden', !empty);
+            document.getElementById('analytics-content').classList.toggle('hidden', empty);
+            if (empty) return;
+
+            const now = new Date();
+            const curSeason = seasonOf(now);
+            const firstDate = state.data[0].date;
+            const bySeason = seasonTotals();
+            const seasons = Object.keys(bySeason).map(Number).sort((a, b) => b - a);
+            const total = s => bySeason[s].reduce((a, b) => a + b, 0);
+            // Un hiver est complet s'il est terminé et que le suivi avait commencé avant novembre
+            const isComplete = s => s < curSeason && firstDate <= new Date(s, 10, 1);
+
+            const gY = document.getElementById('year-grid-mobile');
+            gY.innerHTML = seasons.map(s => `
+                <div class="bg-tp-c1/60 p-3 rounded-xl border border-tp-c4 flex flex-col justify-center items-center">
+                    <span class="text-[10px] font-bold text-tp-c9 block uppercase tracking-widest mb-1">Hiver ${seasonLabel(s)}${s === curSeason ? ' · en cours' : (!isComplete(s) ? ' · partiel' : '')}</span>
+                    <span class="font-black text-tp-c8 text-xl">${fmt(total(s))} <small class="text-[10px] font-normal text-tp-c10/70">bûches</small></span>
+                </div>`).join('');
+
+            const complete = seasons.filter(isComplete);
+            const setRecord = (idY, idV, list, pick) => {
+                if (list.length < 2) {
+                    document.getElementById(idY).textContent = '----';
+                    document.getElementById(idV).textContent = 'Il faut 2 hivers complets';
+                    return;
+                }
+                const s = list.reduce((a, b) => pick(total(a), total(b)) ? a : b);
+                document.getElementById(idY).textContent = seasonLabel(s);
+                document.getElementById(idV).textContent = `${fmt(total(s))} bûches`;
+            };
+            setRecord('ext-max-year', 'ext-max-year-val', complete, (a, b) => a >= b);
+            setRecord('ext-min-year', 'ext-min-year-val', complete, (a, b) => a <= b);
 
             const monthMap = {};
-            state.data.forEach(d => { const k = `${d.date.getFullYear()}-${d.date.getMonth()}`; monthMap[k] = (monthMap[k]||0) + d.logs; });
+            state.data.forEach(d => { const k = `${d.date.getFullYear()}-${d.date.getMonth()}`; monthMap[k] = (monthMap[k] || 0) + d.logs; });
             let maxMS = 0, maxM = "";
-            for(const [k, s] of Object.entries(monthMap)) { if(s > maxMS) { maxMS = s; maxM = k; } }
-            if(maxM) { 
-                const p = maxM.split('-'); 
-                document.getElementById('ext-max-month').textContent = `${MONTHS_FULL[p[1]]} ${p[0]}`; 
-                document.getElementById('ext-max-month-val').textContent = `${maxMS} bûches`; 
+            for (const [k, s] of Object.entries(monthMap)) if (s > maxMS) { maxMS = s; maxM = k; }
+            if (maxM) {
+                const p = maxM.split('-');
+                document.getElementById('ext-max-month').textContent = `${MONTHS_FULL[+p[1]]} ${p[0]}`;
+                document.getElementById('ext-max-month-val').textContent = `${fmt(maxMS)} bûches`;
             }
 
-            renderCharts();
+            const sel = document.getElementById('pace-compare-select');
+            const prev = sel.value;
+            sel.innerHTML = '<option value="none">Comparer avec…</option>' +
+                seasons.filter(s => s !== curSeason).map(s => `<option value="${s}">Hiver ${seasonLabel(s)}</option>`).join('');
+            if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+
+            renderCharts(bySeason, seasons, curSeason);
+            updatePaceChart();
         }
 
-        window.toggleY = function(yStr, index) {
-            if(state.charts.yoy) {
-                if (state.hiddenYears.has(yStr)) state.hiddenYears.delete(yStr);
-                else state.hiddenYears.add(yStr);
-                state.charts.yoy.setDatasetVisibility(index, !state.hiddenYears.has(yStr));
-                state.charts.yoy.update();
-            }
-            if(state.charts.mom) {
-                state.charts.mom.setDatasetVisibility(index, !state.hiddenYears.has(yStr));
-                state.charts.mom.update();
-            }
+        function cumulative(arr, upto = 11) {
+            let r = 0; const out = [];
+            for (let i = 0; i <= upto; i++) { r += arr[i]; out.push(r); }
+            return out;
         }
 
-        window.updatePaceChart = function() {
+        function updatePaceChart() {
             if (state.data.length === 0) return;
+            const now = new Date();
+            const curSeason = seasonOf(now);
+            const bySeason = seasonTotals();
+            const firstDate = state.data[0].date;
+            const curIdx = (now.getMonth() - SEASON_START_MONTH + 12) % 12;
+            const curCum = cumulative(bySeason[curSeason] || Array(12).fill(0), curIdx);
+            const soFar = curCum[curCum.length - 1] || 0;
 
-            const minYear = state.data[0].date.getFullYear();
-            const maxYear = state.data[state.data.length - 1].date.getFullYear();
-            const minMonth = state.data[0].date.getMonth();
-            const maxMonth = state.data[state.data.length - 1].date.getMonth();
+            // Même date dans les hivers précédents complets
+            const previous = Object.keys(bySeason).map(Number).filter(s => s < curSeason && firstDate <= new Date(s, 10, 1));
+            const sameDate = previous.map(s => {
+                const end = new Date(now); end.setFullYear(now.getFullYear() - (curSeason - s));
+                const from = seasonStart(s).getTime();
+                return state.data.reduce((a, d) => (d.ts >= from && d.ts <= end.getTime()) ? a + d.logs : a, 0);
+            });
+            const avgSame = sameDate.length ? Math.round(sameDate.reduce((a, b) => a + b, 0) / sameDate.length) : null;
+            document.getElementById('pace-ytd-summary').innerHTML =
+                `Depuis le 1er septembre : <span class="text-tp-c7 font-black text-sm">${fmt(soFar)} bûches</span>` +
+                (avgSame !== null ? `<br><span class="text-[10px] text-tp-c10/70 font-bold">Les hivers précédents, à la même date : ${fmt(avgSame)}</span>` : '');
 
-            const monthActiveYearsCount = Array(12).fill(0);
-            for(let y = minYear; y <= maxYear; y++) {
-                for(let m = 0; m < 12; m++) {
-                    if (y === minYear && m < minMonth) continue;
-                    if (y === maxYear && m > maxMonth) continue; 
-                    monthActiveYearsCount[m]++;
-                }
-            }
-
-            const sumMonthly = Array(12).fill(0); 
-            state.data.forEach(d => { sumMonthly[d.date.getMonth()] += d.logs; });
-
-            const avgMonthly = Array(12).fill(0);
-            for(let m = 0; m < 12; m++) {
-                if (monthActiveYearsCount[m] > 0) {
-                    avgMonthly[m] = sumMonthly[m] / monthActiveYearsCount[m];
-                }
-            }
-            
-            let rA = 0; 
-            const avgCum = avgMonthly.map(v => { rA+=v; return parseFloat(rA.toFixed(0)); }); 
-            
-            const cy = maxYear; 
-            const cm = state.data[state.data.length-1].date.getMonth(); 
-            
-            let rC = 0; const curCum = []; 
-            for(let i=0; i<=cm; i++) { 
-                rC += state.data.filter(d=>d.date.getFullYear()===cy && d.date.getMonth()===i).reduce((s,d)=>s+d.logs,0); 
-                curCum.push(rC); 
-            }
-
-            const ytdCurrent = curCum[curCum.length - 1] || 0;
-            const ytdAverage = avgCum[cm] || 0;
-            document.getElementById('pace-ytd-summary').innerHTML = `Depuis janvier : <span class="text-tp-c7 font-black text-sm">${ytdCurrent} bûches</span> <span class="text-[10px] text-tp-c10/70 font-bold uppercase ml-1 tracking-wide">(Moyenne: ${ytdAverage})</span>`;
-
+            if (!hasChart()) return;
             const datasets = [
-                { label:`En cours (${cy})`, data:curCum, borderColor:'#ab1418', fill:true, backgroundColor:'rgba(171,20,24,0.15)', tension:0.3, borderWidth:3 }, 
-                { label:'Moyenne Hist.', data:avgCum, borderColor:'#d09e8f', borderDash:[5,5], tension:0.3, pointRadius:0, borderWidth:2 }
+                { label: `Cet hiver (${seasonLabel(curSeason)})`, data: curCum, borderColor: '#ab1418', fill: true, backgroundColor: 'rgba(171,20,24,0.15)', tension: 0.3, borderWidth: 3 }
             ];
-
-            const compareSelect = document.getElementById('pace-compare-select');
-            const compYear = compareSelect ? compareSelect.value : 'none';
-            
-            if (compYear !== 'none') {
-                const compYearInt = parseInt(compYear);
-                let rComp = 0; const compCum = [];
-                for(let i=0; i<12; i++) {
-                    rComp += state.data.filter(d=>d.date.getFullYear()===compYearInt && d.date.getMonth()===i).reduce((s,d)=>s+d.logs,0);
-                    compCum.push(rComp);
-                }
-                datasets.push({
-                    label:`Comp. (${compYear})`, data:compCum, borderColor:'#e8b042',
-                    fill:false, tension:0.3, borderWidth:2, pointRadius:2
-                });
+            if (previous.length) {
+                const avgMonthly = Array(12).fill(0).map((_, i) => previous.reduce((a, s) => a + bySeason[s][i], 0) / previous.length);
+                datasets.push({ label: 'Moyenne des hivers', data: cumulative(avgMonthly).map(v => Math.round(v)), borderColor: '#d09e8f', borderDash: [5, 5], tension: 0.3, pointRadius: 0, borderWidth: 2 });
             }
-
-            const ctxP = document.getElementById('chart-pace-mobile').getContext('2d');
-            if(state.charts.pace) state.charts.pace.destroy();
-            state.charts.pace = new Chart(ctxP, {
+            const comp = document.getElementById('pace-compare-select').value;
+            if (comp !== 'none' && bySeason[comp]) {
+                datasets.push({ label: `Hiver ${seasonLabel(+comp)}`, data: cumulative(bySeason[comp]), borderColor: '#e8b042', fill: false, tension: 0.3, borderWidth: 2, pointRadius: 2 });
+            }
+            const ctx = document.getElementById('chart-pace-mobile').getContext('2d');
+            if (state.charts.pace) state.charts.pace.destroy();
+            state.charts.pace = new Chart(ctx, {
                 type: 'line',
-                data: { labels: MONTHS, datasets: datasets }, 
-                options: { 
-                    responsive: true, maintainAspectRatio: false, 
-                    plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 }, color: '#d09e8f' } } }, 
-                    scales: { 
+                data: { labels: SEASON_LABELS, datasets },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 }, color: '#d09e8f' } } },
+                    scales: {
                         x: { grid: { display: false }, ticks: { color: '#d09e8f', font: { size: 10 } } },
-                        y: { ticks: { color: '#d09e8f', font: { size: 10 } }, grid: { color: 'rgba(91, 8, 8, 0.5)' } }
-                    } 
+                        y: { beginAtZero: true, ticks: { color: '#d09e8f', font: { size: 10 } }, grid: { color: 'rgba(91, 8, 8, 0.5)' } }
+                    }
                 }
             });
         }
 
-        function renderCharts() {
-            if (state.data.length === 0) return;
-
-            const mm = new Map();
-            const minDate = state.data[0].date;
-            const maxDate = state.data[state.data.length - 1].date;
-            let cY = minDate.getFullYear(), cM = minDate.getMonth();
-            
-            while(cY < maxDate.getFullYear() || (cY === maxDate.getFullYear() && cM <= maxDate.getMonth())) {
-                const k = `${cY}-${String(cM).padStart(2,'0')}`;
-                mm.set(k, { label: `${MONTHS[cM]} ${cY}`, total: 0 });
-                cM++; if(cM>11){cM=0; cY++;}
+        function toggleSeason(s) {
+            if (state.hiddenSeasons.has(s)) state.hiddenSeasons.delete(s); else state.hiddenSeasons.add(s);
+            const ch = state.charts.mom;
+            if (ch) {
+                ch.data.datasets.forEach((ds, i) => { if (ds.seasonKey === s) ch.setDatasetVisibility(i, !state.hiddenSeasons.has(s)); });
+                ch.update();
             }
-            state.data.forEach(d => {
-                const k = `${d.date.getFullYear()}-${String(d.date.getMonth()).padStart(2,'0')}`;
-                if(mm.has(k)) mm.get(k).total += d.logs;
-            });
-            const hData = Array.from(mm.values());
+        }
 
+        const janLinesPlugin = {
+            id: 'janLines',
+            beforeDraw: chart => {
+                const { ctx, chartArea: { top, bottom }, scales: { x } } = chart;
+                ctx.save();
+                ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(91, 8, 8, 0.8)'; ctx.lineWidth = 1;
+                chart.data.labels.forEach((label, index) => {
+                    if (label && label.startsWith('Sep')) {
+                        const xPos = x.getPixelForValue(index);
+                        ctx.beginPath(); ctx.moveTo(xPos, top); ctx.lineTo(xPos, bottom); ctx.stroke();
+                        ctx.fillStyle = '#d09e8f'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'left';
+                        const y = parseInt(label.split(' ')[1]);
+                        ctx.fillText(`Hiver ${seasonLabel(y)}`, xPos + 4, top + 12);
+                    }
+                });
+                ctx.restore();
+            }
+        };
+
+        function renderCharts(bySeason, seasonsDesc, curSeason) {
+            if (!hasChart()) return;
+            Chart.defaults.color = '#d09e8f';
+            Chart.defaults.borderColor = 'rgba(91, 8, 8, 0.5)';
+
+            // Depuis le début : un point par mois
+            const minDate = state.data[0].date, now = new Date();
+            const labels = [], totals = [];
+            let y = minDate.getFullYear(), m = minDate.getMonth();
+            while (y < now.getFullYear() || (y === now.getFullYear() && m <= now.getMonth())) {
+                labels.push(`${MONTHS[m]} ${y}`);
+                totals.push(state.data.filter(d => d.date.getFullYear() === y && d.date.getMonth() === m).reduce((s, d) => s + d.logs, 0));
+                m++; if (m > 11) { m = 0; y++; }
+            }
             const ctxH = document.getElementById('chart-hist-mobile').getContext('2d');
-            if(state.charts.history) state.charts.history.destroy();
+            if (state.charts.history) state.charts.history.destroy();
             state.charts.history = new Chart(ctxH, {
                 type: 'line',
-                data: { labels: hData.map(d => d.label), datasets: [{ data: hData.map(d => d.total), borderColor: '#e8b042', backgroundColor: 'rgba(232, 176, 66, 0.1)', fill: true, tension: 0.3, pointRadius: 2 }] },
-                options: { 
-                    responsive: true, maintainAspectRatio: false, 
-                    plugins: { legend: { display: false } }, 
+                data: { labels, datasets: [{ data: totals, borderColor: '#e8b042', backgroundColor: 'rgba(232, 176, 66, 0.1)', fill: true, tension: 0.3, pointRadius: 2 }] },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
                     layout: { padding: { top: 20, left: 10, right: 10 } },
-                    scales: { 
-                        x: { grid: { display: false }, ticks: { color: '#d09e8f', font: { size: 10 } } }, 
-                        y: { ticks: { color: '#d09e8f', font: { size: 10 } }, grid: { color: 'rgba(91, 8, 8, 0.5)' } } 
-                    } 
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: '#d09e8f', font: { size: 10 } } },
+                        y: { beginAtZero: true, ticks: { color: '#d09e8f', font: { size: 10 } }, grid: { color: 'rgba(91, 8, 8, 0.5)' } }
+                    }
                 },
                 plugins: [janLinesPlugin]
             });
 
-            const dataY = {}; 
-            state.data.forEach(d => { 
-                const y = d.date.getFullYear().toString(); 
-                if(!dataY[y]) dataY[y] = Array(12).fill(0); 
-                dataY[y][d.date.getMonth()] += d.logs; 
-            });
-            
-            const fil = document.getElementById('filter-yoy'); fil.innerHTML = '';
-            const dsYoY = Object.keys(dataY).sort().map((y, i) => {
-                const c = COLORS[i % COLORS.length]; 
-                const isChecked = !state.hiddenYears.has(y);
-                
-                fil.insertAdjacentHTML('beforeend', `
-                    <label class="cursor-pointer year-toggle inline-block mb-2 mr-2 btn-press" style="--brand-color: ${c};">
-                        <input type="checkbox" class="sr-only" ${isChecked ? 'checked' : ''} onchange="window.toggleY('${y}',${i})">
+            // Mois par mois, chaque hiver
+            const seasons = [...seasonsDesc].sort((a, b) => a - b);
+            const fil = document.getElementById('filter-yoy');
+            fil.innerHTML = seasons.map((s, i) => {
+                const c = COLORS[i % COLORS.length];
+                return `<label class="cursor-pointer year-toggle inline-block btn-press" style="--brand-color: ${c};">
+                        <input type="checkbox" class="sr-only" ${state.hiddenSeasons.has(s) ? '' : 'checked'} onchange="toggleSeason(${s})">
                         <div class="filter-btn px-2.5 py-1 rounded-lg border-2 text-[10px] font-black transition-all flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full dot"></span>
-                            ${y}
-                        </div>
-                    </label>
-                `);
-                
-                return { label: y, data: dataY[y], borderColor: c, backgroundColor: c, tension: 0.4, hidden: !isChecked, borderWidth: 2, pointRadius: 2 };
+                            <span class="w-2 h-2 rounded-full dot" style="background:${c}"></span>${seasonLabel(s)}
+                        </div></label>`;
+            }).join('');
+            const ds = seasons.map((s, i) => {
+                const c = COLORS[i % COLORS.length];
+                return { label: `Hiver ${seasonLabel(s)}`, seasonKey: s, data: [...bySeason[s]], backgroundColor: c, borderColor: c, hidden: state.hiddenSeasons.has(s), borderRadius: 3 };
             });
-
-            const ctxY = document.getElementById('chart-yoy-mobile').getContext('2d');
-            if(state.charts.yoy) state.charts.yoy.destroy();
-            state.charts.yoy = new Chart(ctxY, {
-                type: 'line',
-                data: { labels: MONTHS, datasets: dsYoY },
-                options: { 
-                    responsive: true, maintainAspectRatio: false, 
-                    plugins: { legend: { display: false } }, 
-                    scales: { 
-                        x: { grid: { display: false }, ticks: { color: '#d09e8f', font: { size: 10 } } },
-                        y: { ticks: { color: '#d09e8f', font: { size: 10 } }, grid: { color: 'rgba(91, 8, 8, 0.5)' } }
-                    } 
-                }
-            });
-
-            const ctxMom = document.getElementById('chart-mom-mobile').getContext('2d');
-            if(state.charts.mom) state.charts.mom.destroy();
-            state.charts.mom = new Chart(ctxMom, {
+            const ctxM = document.getElementById('chart-mom-mobile').getContext('2d');
+            if (state.charts.mom) state.charts.mom.destroy();
+            state.charts.mom = new Chart(ctxM, {
                 type: 'bar',
-                data: { labels: MONTHS, datasets: dsYoY },
+                data: { labels: SEASON_LABELS, datasets: ds },
                 options: {
                     responsive: true, maintainAspectRatio: false,
                     plugins: { legend: { display: false } },
                     scales: {
                         x: { grid: { display: false }, ticks: { color: '#d09e8f', font: { size: 10 } } },
-                        y: { ticks: { color: '#d09e8f', font: { size: 10 } }, grid: { color: 'rgba(91, 8, 8, 0.5)' } }
+                        y: { beginAtZero: true, ticks: { color: '#d09e8f', font: { size: 10 } }, grid: { color: 'rgba(91, 8, 8, 0.5)' } }
                     }
                 }
             });
-
-            window.updatePaceChart();
         }
 
+        // ---------- Onglets ----------
         function setTab(t) {
             state.currentTab = t;
             document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
             document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
             document.getElementById('tab-' + t).classList.add('active');
             document.getElementById('nav-' + t).classList.add('active');
+            hideToast();
+            window.scrollTo(0, 0);
             updateUI();
         }
 
-        function exportCSV() {
-            if(state.data.length === 0) { CustomModal.alert("Export", "Le journal est vide. Rien à exporter."); return; }
-            
-            let csv = "Date;Buches;Stock_Logs;Ratio_Buches_Stere;CalibStartTs;CalibSteres;CalibInitStock\n";
-            
-            state.data.forEach((d, index) => {
+        // ---------- Aide ----------
+        function showHelp() {
+            CustomModal.show('🦉 Comment ça marche', `<b class="text-tp-gold">🔥 Une flambée</b>
+À chaque fois que tu remets du bois, choisis le nombre de bûches et appuie sur « Ajouter ». La date et l'heure se mettent toutes seules ; change-les seulement si tu notes un feu après coup. Une erreur ? Appuie sur « Annuler » juste après.
+
+<b class="text-tp-gold">🪵 Mon tas de bois</b>
+Chaque bûche brûlée est retirée du stock, et l'app estime combien de jours il te reste. Si le chiffre du stock te paraît faux, touche-le pour le corriger.
+
+<b class="text-tp-gold">📦 J'ai reçu du bois</b>
+Indique les stères livrés : l'app les convertit en bûches (1 stère ≈ ${state.logsPerStere} bûches).
+
+<b class="text-tp-gold">🪫 Mon tas est vide</b>
+Quand tout le bois d'une livraison est brûlé, appuie ici. L'app compte les bûches vraiment brûlées et en déduit combien il y en a dans un stère de ton bois. Les estimations deviennent alors justes.
+
+<b class="text-tp-gold">👁️ Visions</b>
+Tes statistiques, hiver par hiver (de septembre à août).
+
+<b class="text-tp-gold">⚙️ Réglages</b>
+Tes données ne sont que sur ce téléphone : sauvegarde-les de temps en temps.`, 'alert', '', 'Compris');
+        }
+
+        // ---------- Sauvegarde / restauration ----------
+        function buildCSV() {
+            let csv = "Date;Buches;Stock_Logs;Ratio_Buches_Stere;CalibStartTotal;CalibSteres;CalibInitStock\n";
+            const pad = n => String(n).padStart(2, '0');
+            const settings = `${state.stockLogs};${state.logsPerStere};${state.calibrationStartTotalConsumed};${state.calibrationSteres || ''};${state.calibrationInitialStock}`;
+            if (state.data.length === 0) {
+                csv += `;;${settings}\n`;
+            }
+            state.data.forEach((d, i) => {
                 const dt = d.date;
-                const dateStr = `${dt.getFullYear()}-${(dt.getMonth()+1).toString().padStart(2,'0')}-${dt.getDate().toString().padStart(2,'0')} ${dt.getHours().toString().padStart(2,'0')}:${dt.getMinutes().toString().padStart(2,'0')}`;
-                
-                const stockStr = (index === 0) ? state.stockLogs : "";
-                const ratioStr = (index === 0) ? state.logsPerStere : "";
-                const calStartStr = (index === 0 && state.calibrationStartTotalConsumed !== undefined) ? state.calibrationStartTotalConsumed : "";
-                const calSteresStr = (index === 0 && state.calibrationSteres) ? state.calibrationSteres : "";
-                const calInitStr = (index === 0 && state.calibrationInitialStock !== undefined) ? state.calibrationInitialStock : "";
-                
-                csv += `${dateStr};${d.logs};${stockStr};${ratioStr};${calStartStr};${calSteresStr};${calInitStr}\n`;
+                const dateStr = `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())} ${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+                csv += `${dateStr};${d.logs};${i === 0 ? settings : ';;;;'}\n`;
             });
-            
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a'); a.href = url; a.download = 'The_Log_Lady_Export.csv'; a.click();
+            return csv;
+        }
+
+        async function exportCSV() {
+            if (state.data.length === 0 && state.stockLogs === 0) { CustomModal.alert("Sauvegarde", "Il n'y a encore rien à sauvegarder."); return; }
+            const now = new Date();
+            const name = `The_Log_Lady_${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}.csv`;
+            const blob = new Blob([buildCSV()], { type: 'text/csv;charset=utf-8' });
+            let done = false;
+            try {
+                const file = new File([blob], name, { type: 'text/csv' });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({ files: [file], title: 'Sauvegarde The Log Lady' });
+                    done = true;
+                }
+            } catch (e) {
+                if (e && e.name === 'AbortError') return; // partage annulé
+            }
+            if (!done) {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a'); a.href = url; a.download = name;
+                document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 10000);
+            }
+            state.lastBackup = Date.now();
+            save(); updateUI();
         }
 
         function handleImport(input) {
-            const f = input.files[0]; if(!f) return;
+            const f = input.files[0]; if (!f) return;
             const r = new FileReader();
             r.onload = async e => {
-                const text = e.target.result;
-                const lines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim().length > 0);
+                const lines = String(e.target.result).replace(/^﻿/, '').split(/\r\n|\r|\n/).filter(l => l.trim().length > 0);
                 const parsed = [];
-                let restoredSettings = null;
-
+                let settings = null;
                 lines.forEach((l, index) => {
-                    if (index === 0 && l.toLowerCase().includes('date')) return; 
-                    const cols = l.split(/[,;\t]/).map(c => c.replace(/"/g, ''));
-                    if (cols.length >= 2) {
-                        const rd = cols[0], rq = cols[1];
-                        const val = parseInt(rq.replace(/[^0-9.-]/g, ''));
-                        
-                        let dobj = new Date(rd);
-                        if(isNaN(dobj.getTime())) {
-                            if (rd.includes('/')) {
-                                const parts = rd.split(' ');
-                                const dParts = parts[0].split('/');
-                                const time = parts[1] || '00:00';
-                                if(dParts.length === 3) dobj = new Date(`${dParts[2]}-${dParts[1]}-${dParts[0]}T${time}`);
-                            }
-                        }
-
-                        if (!isNaN(dobj.getTime()) && !isNaN(val) && val > 0) {
-                            parsed.push({ date: dobj, ts: dobj.getTime(), logs: val });
-                        }
-                        
-                        if (index === 1 && cols.length >= 6) {
-                            restoredSettings = {
-                                stock: parseInt(cols[2]) || 0,
-                                ratio: parseInt(cols[3]) || 150,
-                                calibConsumed: parseInt(cols[4]) || 0, 
-                                calibSteres: parseFloat(cols[5]) || 0,
-                                calibInitStock: parseInt(cols[6]) || 0
-                            };
-                            
-                            // Retrocompatibilité : si la colonne 4 contient un timestamp énorme au lieu d'un total
-                            if (restoredSettings.calibConsumed > 1000000000000) {
-                                restoredSettings.isLegacyTs = true;
-                                restoredSettings.legacyTs = restoredSettings.calibConsumed;
-                                restoredSettings.calibConsumed = 0;
-                            }
-                        }
+                    if (index === 0 && l.toLowerCase().includes('date')) return;
+                    const cols = l.split(/[;,\t]/).map(c => c.replace(/"/g, '').trim());
+                    if (cols.length < 2) return;
+                    const dobj = parseDate(cols[0]);
+                    const val = parseInt(cols[1].replace(/[^0-9-]/g, ''));
+                    if (!isNaN(dobj.getTime()) && !isNaN(val) && val > 0) {
+                        parsed.push({ id: newId(), date: dobj, ts: dobj.getTime(), logs: val });
+                    }
+                    // Les réglages sont sur la première ligne de données
+                    if (!settings && cols.length >= 4 && cols[2] !== '' && cols[3] !== '') {
+                        settings = {
+                            stock: parseInt(cols[2]) || 0,
+                            ratio: parseInt(cols[3]) || 150,
+                            calibConsumed: parseInt(cols[4]) || 0,
+                            calibSteres: parseFloat(String(cols[5] || '').replace(',', '.')) || 0,
+                            calibInitStock: parseInt(cols[6]) || 0
+                        };
                     }
                 });
-
-                if(parsed.length > 0) { 
-                    state.data = parsed.sort((a,b) => a.ts - b.ts); 
-                    
-                    if (restoredSettings) {
-                        state.stockLogs = restoredSettings.stock;
-                        state.logsPerStere = restoredSettings.ratio;
-                        state.calibrationSteres = restoredSettings.calibSteres;
-                        state.calibrationInitialStock = restoredSettings.calibInitStock;
-                        
-                        if (restoredSettings.isLegacyTs) {
-                            state.calibrationStartTotalConsumed = state.data
-                                .filter(d => d.ts < restoredSettings.legacyTs)
-                                .reduce((sum, d) => sum + d.logs, 0);
-                        } else {
-                            state.calibrationStartTotalConsumed = restoredSettings.calibConsumed;
-                        }
-                    }
-                    
-                    save(); updateUI(); 
-                    await CustomModal.alert("Vision retrouvée", `<b class="text-white">${parsed.length} pages</b> du journal ont été restaurées.`);
-                } else {
-                    await CustomModal.alert("Erreur", "La bûche ne comprend pas ce langage.");
-                }
                 input.value = '';
+
+                if (parsed.length === 0 && !settings) {
+                    await CustomModal.alert("Fichier non reconnu", "La bûche ne comprend pas ce langage. Choisis un fichier de sauvegarde The Log Lady (.csv).");
+                    return;
+                }
+                const ok = await CustomModal.confirm("Restaurer cette sauvegarde ?",
+                    `Le fichier contient <b class="text-white">${parsed.length} flambées</b>${settings ? ` et un stock de ${settings.stock} bûches` : ''}.\n\nElles vont <b class="text-white">remplacer</b> les ${state.data.length} flambées actuellement dans l'app. Une copie de sécurité de tes données actuelles est gardée sur le téléphone.`, 'Remplacer');
+                if (!ok) return;
+
+                try { const cur = localStorage.getItem(STORAGE_KEY); if (cur) localStorage.setItem(BACKUP_BEFORE_IMPORT_KEY, cur); } catch (err) { }
+
+                state.data = parsed; sortData();
+                if (settings) {
+                    state.stockLogs = settings.stock;
+                    state.logsPerStere = settings.ratio;
+                    state.calibrationSteres = settings.calibSteres;
+                    state.calibrationInitialStock = settings.calibInitStock;
+                    // Anciennes sauvegardes : la colonne contenait une date (timestamp) au lieu d'un total
+                    state.calibrationStartTotalConsumed = settings.calibConsumed > 1e12
+                        ? state.data.filter(d => d.ts < settings.calibConsumed).reduce((s, d) => s + d.logs, 0)
+                        : settings.calibConsumed;
+                }
+                state.setupDone = true;
+                save(); updateUI();
+                await CustomModal.alert("Vision retrouvée", `<b class="text-white">${parsed.length} flambées</b> ont été restaurées.`);
             };
             r.readAsText(f);
+        }
+
+        // ---------- Démarrage ----------
+        function init() {
+            playDianeLogs();
+            document.getElementById('random-quote').textContent = CITATIONS[Math.floor(Math.random() * CITATIONS.length)];
+
+            const dateEl = document.getElementById('add-date');
+            dateEl.addEventListener('input', () => {
+                state.dateTouched = true;
+                document.getElementById('date-hint').textContent = '(date choisie)';
+            });
+            document.getElementById('add-buches').addEventListener('input', refreshAddButton);
+            // Quand on revient dans l'app, l'heure et les calculs se remettent à jour
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) { refreshDateField(); updateUI(); } });
+            setInterval(refreshDateField, 30000);
+
+            load();
+            resetDateField();
+            refreshAddButton();
+            updateUI();
         }
 
         init();
